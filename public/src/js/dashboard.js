@@ -332,7 +332,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 		const exportBtn = bookCard.querySelector('.js-export-docx');
 		if (exportBtn && !exportBtn.dataset.boundExportDocx) {
 			exportBtn.dataset.boundExportDocx = 'true';
-			exportBtn.addEventListener('click', () => exportBook(book.id));
+			exportBtn.addEventListener('click', async () => {
+				if (exportBtn.disabled) return;
+				const originalContent = exportBtn.innerHTML;
+				exportBtn.disabled = true;
+				exportBtn.setAttribute('aria-busy', 'true');
+				exportBtn.innerHTML = '<span class="loading loading-spinner loading-sm" aria-hidden="true"></span>';
+				try {
+					await exportBook(book.id);
+				} finally {
+					exportBtn.innerHTML = originalContent;
+					exportBtn.disabled = false;
+					exportBtn.removeAttribute('aria-busy');
+				}
+			});
 		}
 	}
 
