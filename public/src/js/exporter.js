@@ -24,15 +24,15 @@ export async function exportBook(bookId) {
 			htmlContent += `<p><em>by ${escapeHtml(book.author)}</em></p>`;
 		}
 		
+		// Translator-made splits should flow continuously in the exported manuscript.
+		htmlContent += '<div>';
 		book.chapters.forEach(chapter => {
-			// Preserve page breaks without exporting untranslated chapter labels.
-			htmlContent += '<div style="page-break-before: always">';
-			
 			const content = chapter.target_content || '<p><em>(No content)</em></p>';
 			// Clean markers from the final output.
 			const cleanedContent = content.replace(/(\[\[#\d+\]\])|(\{\{#\d+\}\})/g, '');
-			htmlContent += cleanedContent + '</div>';
+			htmlContent += cleanedContent;
 		});
+		htmlContent += '</div>';
 		
 		// 3. Send the constructed HTML, target language, and localized dialog strings to the main process.
 		const now = new Date();

@@ -17,7 +17,10 @@ for (const status of ['none', 'generating', 'error', 'complete']) {
                     getBookForExport: async () => ({success: true, data: {
                         title: '書名 <One>', author: 'A & B', codex_status: status,
                         codex_content: 'PRIVATE CODEX NOTES',
-                        chapters: [{title: 'Chapter <1>', target_content: '<p>Text [[#1]] {{#2}}</p>'}],
+                        chapters: [
+                            {title: 'Chapter <1>', target_content: '<p>Text [[#1]] {{#2}}</p>'},
+                            {title: 'Translator split', target_content: '<p>Next paragraph</p>'},
+                        ],
                     }}),
                     exportBookToDocx: async data => { exported = data; return {success: true}; },
                 },
@@ -33,6 +36,8 @@ for (const status of ['none', 'generating', 'error', 'complete']) {
         assert.match(exported.htmlContent, /書名 &lt;One&gt;/);
         assert.match(exported.htmlContent, /A &amp; B/);
         assert.match(exported.htmlContent, /<p>Text  <\/p>/);
+        assert.match(exported.htmlContent, /<div><p>Text  <\/p><p>Next paragraph<\/p><\/div>/);
+        assert.doesNotMatch(exported.htmlContent, /page-break|break-before|Chapter|Translator split/);
         assert.doesNotMatch(exported.htmlContent, /PRIVATE CODEX|\[\[#|\{\{#/);
     });
 }
