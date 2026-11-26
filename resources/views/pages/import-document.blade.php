@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>{{ $tr('import.title', 'Parallel Leaves - Import Document') }}</title>
 	<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}">
-	<link rel="stylesheet" href="/dist/styles.css">
+	<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/dist/styles.css') }}">
 </head>
 <body class="h-full bg-base-100 text-base-content overflow-hidden flex flex-col">
 <!-- Header -->
@@ -201,10 +201,10 @@
 	<p id="import-overlay-status" class="text-lg font-semibold"></p>
 </div>
 
-<script src="/js/api.js"></script>
-<script src="/src/js/theme.js"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/js/api.js') }}"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/src/js/theme.js') }}"></script>
 <!-- NEW: Link centralized modal operations module -->
-<script src="/src/js/modals.js"></script>
-<script type="module" src="/src/js/import-document.js"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/src/js/modals.js') }}"></script>
+<script type="module" src="{{ \App\Support\FrontendAsset::url('/src/js/import-document.js') }}"></script>
 </body>
 </html>

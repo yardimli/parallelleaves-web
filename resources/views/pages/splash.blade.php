@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Parallel Leaves</title>
-	<link rel="stylesheet" href="/dist/styles.css">
+	<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/dist/styles.css') }}">
 	<style>
       body {
           -webkit-app-region: drag; /* Allows dragging the frameless window */
@@ -56,7 +56,7 @@
 		<p id="version-info" class="text-sm text-base-content/70"></p>
 	</div>
 </div>
-<script src="/js/api.js"></script>
-<script type="module" src="/src/js/splash.js"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/js/api.js') }}"></script>
+<script type="module" src="{{ \App\Support\FrontendAsset::url('/src/js/splash.js') }}"></script>
 </body>
 </html>

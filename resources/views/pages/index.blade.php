@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title id="app-title">{{ $tr('dashboard.title', 'Parallel Leaves') }}</title>
 	<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}">
-	<link rel="stylesheet" href="/dist/styles.css">
+	<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/dist/styles.css') }}">
 </head>
 <body>
 <div class="container mx-auto p-8">
@@ -367,8 +367,8 @@
 	window.initialModels = @json($modelsData ?? ['success' => true, 'models' => []]);
 	window.dashboardBooks = @json($books ?? []);
 </script>
-<script src="/js/api.js"></script>
-<script src="/src/js/theme.js"></script>
-<script type="module" src="/src/js/dashboard.js"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/js/api.js') }}"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/src/js/theme.js') }}"></script>
+<script type="module" src="{{ \App\Support\FrontendAsset::url('/src/js/dashboard.js') }}"></script>
 </body>
 </html>

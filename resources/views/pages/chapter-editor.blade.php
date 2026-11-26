@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 	<title>{{ $tr('editor.translating', 'Parallel Leaves - Chapter Editor') }}</title>
 	<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}">
-	<link rel="stylesheet" href="/dist/styles.css">
+	<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/dist/styles.css') }}">
 </head>
 <body class="h-full bg-base-100 text-base-content overflow-hidden flex flex-col" aria-busy="true">
 <div id="chapter-loading-overlay" class="bg-base-100 text-base-content"
@@ -436,8 +436,8 @@
 	};
 	window.initialModels = @json($modelsData ?? ['success' => true, 'models' => []]);
 </script>
-<script src="/js/api.js"></script>
-<script src="/src/js/theme.js"></script>
-<script type="module" src="/dist/chapter-editor-bundle.js"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/js/api.js') }}"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/src/js/theme.js') }}"></script>
+<script type="module" src="{{ \App\Support\FrontendAsset::url('/dist/chapter-editor-bundle.js') }}"></script>
 </body>
 </html>

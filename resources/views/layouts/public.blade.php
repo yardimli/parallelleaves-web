@@ -14,9 +14,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.ico">
 <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.css">
-<link rel="stylesheet" href="/src/css/public.css">
+<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/src/css/public.css') }}">
 <script>try { const t=localStorage.getItem('theme'); document.documentElement.dataset.theme=['light','paper','dark'].includes(t)?t:'paper'; } catch(e) {}</script>
-<script src="/src/js/public.js" defer></script>
+<script src="{{ \App\Support\FrontendAsset::url('/src/js/public.js') }}" defer></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>

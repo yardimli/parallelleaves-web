@@ -5,7 +5,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"/>
 	<title>{{ $tr('editor.chat.title', 'Parallel Leaves - AI Chat') }}</title>
 	<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}">
-	<link rel="stylesheet" href="/dist/styles.css">
+	<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/dist/styles.css') }}">
 </head>
 <body class="h-full bg-base-100 text-base-content overflow-hidden flex flex-col">
 
@@ -93,8 +93,8 @@
 	window.initialModels = @json($modelsData ?? ['success' => true, 'models' => []]);
 	window.initialChapters = @json($chapters ?? []);
 </script>
-<script src="/js/api.js"></script>
-<script src="/src/js/theme.js"></script>
-<script type="module" src="/src/js/chat-window.js"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/js/api.js') }}"></script>
+<script src="{{ \App\Support\FrontendAsset::url('/src/js/theme.js') }}"></script>
+<script type="module" src="{{ \App\Support\FrontendAsset::url('/src/js/chat-window.js') }}"></script>
 </body>
 </html>

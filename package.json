@@ -7,11 +7,13 @@
     "build:css": "tailwindcss -i ./public/src/css/input.css -o ./public/dist/styles.css",
     "build:js:chapter-editor": "esbuild public/src/js/book-editor/chapter-main.js --bundle --outfile=public/dist/chapter-editor-bundle.js --platform=browser",
     "build:js:editor-iframe": "esbuild public/src/js/book-editor/editor-iframe-main.js --bundle --outfile=public/dist/editor-iframe-bundle.js --platform=browser",
-    "build": "npm run build:css && npm run build:js:chapter-editor && npm run build:js:editor-iframe",
+    "build": "npm run build:css && npm run build:assets",
     "watch:css": "tailwindcss -i ./public/src/css/input.css -o ./public/dist/styles.css --watch",
     "watch:js:chapter-editor": "esbuild public/src/js/book-editor/chapter-main.js --bundle --outfile=public/dist/chapter-editor-bundle.js --platform=browser --watch",
     "watch:js:editor-iframe": "esbuild public/src/js/book-editor/editor-iframe-main.js --bundle --outfile=public/dist/editor-iframe-bundle.js --platform=browser --watch",
-    "watch": "concurrently \"npm:watch:css\" \"npm:watch:js:chapter-editor\" \"npm:watch:js:editor-iframe\""
+    "watch": "concurrently \"npm:watch:css\" \"npm:watch:assets\"",
+    "build:assets": "node scripts/build-assets.cjs",
+    "watch:assets": "node scripts/build-assets.cjs --watch"
   },
   "author": "Ekim Emre Yardimli",
   "license": "ISC",
