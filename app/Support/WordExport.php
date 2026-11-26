@@ -17,12 +17,16 @@ class WordExport
         try {
             $document->loadHTML('<?xml encoding="UTF-8">' . $html);
             $xpath = new DOMXPath($document);
-            // Match the editor's p + p rule, without indenting headings or the byline.
-            foreach ($xpath->query('//p[preceding-sibling::*[1][self::p]]') as $paragraph) {
+            // The exporter wraps the manuscript in a div, separate from title and byline.
+            // Indent only the first line; remove Word's default space before/after paragraphs.
+            foreach ($xpath->query('//body/div//p[not(ancestor::li)]') as $paragraph) {
                 $style = $paragraph->getAttribute('style');
                 if (!preg_match('/(?:^|;)\s*text-indent\s*:/i', $style)) {
-                    $paragraph->setAttribute('style', rtrim($style, "; \t\n\r") . ";text-indent:{$points}pt;");
+                    $style = rtrim($style, "; \t\n\r") . ";text-indent:{$points}pt;";
                 }
+                $style = preg_replace('/(?:^|;)\s*(?:margin-top|margin-bottom|margin-block(?:-start|-end)?|mso-margin-top-alt|mso-margin-bottom-alt)\s*:[^;]*/i', '', $style);
+                $paragraph->setAttribute('style', trim($style, "; \t\n\r")
+                    . ';margin-top:0pt;margin-bottom:0pt;mso-margin-top-alt:0pt;mso-margin-bottom-alt:0pt;');
             }
             return $document->saveHTML($document->documentElement);
         } finally {
