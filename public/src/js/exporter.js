@@ -1,5 +1,9 @@
 import {t} from './i18n.js';
 
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+	'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[character]));
+
 /**
  * Handles the entire process of exporting a book to a DOCX file.
  * @param {number} bookId - The ID of the book to export.
@@ -14,14 +18,14 @@ export async function exportBook(bookId) {
 		const book = result.data;
 		
 		// 2. Construct a single HTML string from the book data.
-		let htmlContent = `<h1>${book.title}</h1>`;
+		let htmlContent = `<h1>${escapeHtml(book.title)}</h1>`;
 		if (book.author) {
-			htmlContent += `<p><em>by ${book.author}</em></p>`;
+			htmlContent += `<p><em>by ${escapeHtml(book.author)}</em></p>`;
 		}
 		
 		book.chapters.forEach(chapter => {
 			// Add Chapter breaks using a page break and heading.
-			htmlContent += `<br pageBreakBefore="true" /><h3>${chapter.title}</h3>`;
+			htmlContent += `<h3 style="page-break-before: always">${escapeHtml(chapter.title)}</h3>`;
 			
 			const content = chapter.target_content || '<p><em>(No content)</em></p>';
 			// Clean markers from the final output.
@@ -30,8 +34,13 @@ export async function exportBook(bookId) {
 		});
 		
 		// 3. Send the constructed HTML, target language, and localized dialog strings to the main process.
+		const now = new Date();
+		const pad = value => String(value).padStart(2, '0');
+		const exportedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
 		const exportResult = await window.api.exportBookToDocx({
 			title: book.title,
+			author: book.author,
+			exportedAt,
 			htmlContent: htmlContent,
 			targetLanguage: book.target_language,
 			dialogStrings: {

@@ -130,6 +130,18 @@ class PublicFrontendTest extends TestCase
         $this->assertAuthenticatedAs($existing);
     }
 
+    public function test_manuscript_export_returns_content_without_a_public_storage_url(): void
+    {
+        $response = $this->actingAs($this->reader())->postJson('/api/books/export', ['args' => [[
+            'title' => '書名: A/B', 'author' => '作者', 'exportedAt' => '2026-11-26_16-07-41',
+            'htmlContent' => '<h1>書名</h1><p>Translation</p>',
+        ]]]);
+        $response->assertOk()->assertJsonPath('data.success', true)
+            ->assertJsonPath('data.filename', '書名 A B - 作者 - 2026-11-26_16-07-41.doc');
+        $this->assertStringContainsString('<p>Translation</p>', $response->json('data.htmlContent'));
+        $this->assertArrayNotHasKey('downloadUrl', $response->json('data'));
+    }
+
     public function test_archive_is_owner_only_and_contains_all_memory_and_manuscript_data(): void
     {
         $owner=$this->reader();

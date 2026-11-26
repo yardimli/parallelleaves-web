@@ -252,11 +252,15 @@ window.api = {
 	getBookForExport: (bookId) => rpcInvoke('books:getForExport', bookId),
 	exportBookToDocx: async (data) => {
 		const result = await rpcInvoke('books:exportToDocx', data);
-		if (result && result.success && result.downloadUrl) {
+		if (result && result.success && typeof result.htmlContent === 'string') {
+			const url = URL.createObjectURL(new Blob(['\ufeff', result.htmlContent], {type: 'application/msword;charset=utf-8'}));
 			const a = document.createElement('a');
-			a.href = result.downloadUrl;
+			a.href = url;
 			a.download = result.filename;
+			document.body.appendChild(a);
 			a.click();
+			a.remove();
+			setTimeout(() => URL.revokeObjectURL(url), 60000);
 		}
 		return result;
 	},

@@ -554,11 +554,19 @@
 				$result = null;
 				do {
 					$data = $args[0];
-					$filename = preg_replace('/[^a-z0-9]/i', '_', $data['title']) . '_' . time() . '.doc';
-					$filePath = DOWNLOADS_DIR . '/' . $filename;
+					$cleanName = static function ($value, $fallback) {
+						$value = preg_replace('/[\x00-\x1f\x7f<>:"\/\\\\|?*]+/u', ' ', (string) $value);
+						$value = trim(preg_replace('/\s+/u', ' ', $value), " .");
+						return mb_substr($value ?: $fallback, 0, 70);
+					};
+					$exportedAt = $data['exportedAt'] ?? '';
+					if (!is_string($exportedAt) || !preg_match('/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/D', $exportedAt)) {
+						$exportedAt = now()->format('Y-m-d_H-i-s');
+					}
+					$filename = $cleanName($data['title'] ?? '', 'Untitled') . ' - '
+						. $cleanName($data['author'] ?? '', 'Unknown Author') . ' - ' . $exportedAt . '.doc';
 					$html = "<html><head><meta charset='utf-8'></head><body>" . $data['htmlContent'] . "</body></html>";
-					file_put_contents($filePath, $html);
-					$result = ['success' => true, 'downloadUrl' => '/storage/userData/downloads/' . $filename, 'filename' => $filename];
+					$result = ['success' => true, 'htmlContent' => $html, 'filename' => $filename];
 					break;
 				} while (false);
 
