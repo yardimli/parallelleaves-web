@@ -24,13 +24,13 @@ export async function exportBook(bookId) {
 		}
 		
 		book.chapters.forEach(chapter => {
-			// Add Chapter breaks using a page break and heading.
-			htmlContent += `<h3 style="page-break-before: always">${escapeHtml(chapter.title)}</h3>`;
+			// Preserve page breaks without exporting untranslated chapter labels.
+			htmlContent += '<div style="page-break-before: always">';
 			
 			const content = chapter.target_content || '<p><em>(No content)</em></p>';
 			// Clean markers from the final output.
 			const cleanedContent = content.replace(/(\[\[#\d+\]\])|(\{\{#\d+\}\})/g, '');
-			htmlContent += cleanedContent;
+			htmlContent += cleanedContent + '</div>';
 		});
 		
 		// 3. Send the constructed HTML, target language, and localized dialog strings to the main process.
