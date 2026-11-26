@@ -9,6 +9,8 @@ for (const status of ['none', 'generating', 'error', 'complete']) {
         let exported;
         const scope = {
             t: key => key,
+            getTypographySettings: () => ({}),
+            generateTypographyStyleProperties: () => ({'--editor-text-indent': '2em'}),
             console,
             window: {
                 api: {
@@ -23,9 +25,10 @@ for (const status of ['none', 'generating', 'error', 'complete']) {
             },
         };
         vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../public/src/js/exporter.js'), 'utf8')
-            .replace(/import .*?;\s*/, '').replace('export async function', 'async function'), scope);
+            .replace(/import .*?;\s*/g, '').replace('export async function', 'async function'), scope);
         await scope.exportBook(1);
         assert.equal(exported.author, 'A & B');
+        assert.equal(exported.paragraphIndent, '2em');
         assert.match(exported.exportedAt, /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/);
         assert.match(exported.htmlContent, /書名 &lt;One&gt;/);
         assert.match(exported.htmlContent, /A &amp; B/);

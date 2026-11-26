@@ -565,7 +565,7 @@
 					}
 					$filename = $cleanName($data['title'] ?? '', 'Untitled') . ' - '
 						. $cleanName($data['author'] ?? '', 'Unknown Author') . ' - ' . $exportedAt . '.doc';
-					$html = "<html><head><meta charset='utf-8'></head><body>" . $data['htmlContent'] . "</body></html>";
+					$html = \App\Support\WordExport::format($data['htmlContent'], $data['paragraphIndent'] ?? '1.5em');
 					$result = ['success' => true, 'htmlContent' => $html, 'filename' => $filename];
 					break;
 				} while (false);

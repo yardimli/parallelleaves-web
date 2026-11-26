@@ -1,4 +1,5 @@
 import {t} from './i18n.js';
+import {getTypographySettings, generateTypographyStyleProperties} from './book-editor/typography-settings.js';
 
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
 	'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -43,6 +44,7 @@ export async function exportBook(bookId) {
 			exportedAt,
 			htmlContent: htmlContent,
 			targetLanguage: book.target_language,
+			paragraphIndent: generateTypographyStyleProperties(getTypographySettings())['--editor-text-indent'],
 			dialogStrings: {
 				title: t('export.exportDialogTitle'),
 				message: t('export.exportDialogMessage', {title: book.title}),
