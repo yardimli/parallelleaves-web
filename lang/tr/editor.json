@@ -159,5 +159,26 @@
     "completeDelete": "Tamamlandı — notu sil",
     "confirmDelete": "Bu inceleme notu ve iki metindeki işaretleri kalıcı olarak silinsin mi? Metnin kendisi korunacak. Bu işlem geri alınamaz.",
     "deleteError": "İnceleme notu silinemedi."
+  },
+  "aiReview": {
+    "title": "Çeviriyi incele",
+    "scope": "İnceleme kapsamı",
+    "selected": "İmleçteki blok / seçim",
+    "whole": "Tüm çeviri",
+    "model": "OpenAI modeli",
+    "low": "Düşünme düzeyi: düşük. Yapılandırılmış API kredilerinizi kullanır.",
+    "prompt": "İnceleme talimatları",
+    "cancel": "İptal",
+    "run": "İncelemeyi başlat",
+    "error": "İnceleme başarısız. Lütfen tekrar deneyin.",
+    "noModels": "Sağlayıcıda OpenAI Terra, Sol veya Astra modeli bulunamadı.",
+    "noBlocks": "İşaretlenmiş bir çeviri bloğu seçin ve inceleme talimatlarını girin.",
+    "saveSource": "İncelemeden önce özgün metindeki değişiklikleri kaydedin veya iptal edin.",
+    "working": "Çeviri inceleniyor. Bu işlem biraz zaman alabilir. Lütfen sayfayı açık tutun.",
+    "changed": "İnceleme sırasında metin değişti. Kaydedilen notları görmek için sayfayı yenileyin.",
+    "finished": "İnceleme tamamlandı:",
+    "blocks": "blok",
+    "notes": "yeni editör notu",
+    "partial": "Tamamlanıp kaydedilen bloklar:"
   }
 }

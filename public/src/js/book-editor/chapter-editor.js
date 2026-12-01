@@ -454,7 +454,7 @@ export function createChapterEditor(mount, emit) {
 				const newState = this.state.apply(transaction);
 				this.updateState(newState);
 
-				if (isEditable && !previousDoc.eq(newState.doc)) {
+				if (isEditable && !previousDoc.eq(newState.doc) && !transaction.getMeta('review-server-applied')) {
 					// This block handles auto-saving
 					const serializer = DOMSerializer.fromSchema(this.state.schema);
 					const fragment = serializer.serializeFragment(this.state.doc.content);

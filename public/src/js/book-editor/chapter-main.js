@@ -1,3 +1,4 @@
+import {setupTranslationReview} from './translation-review.js';
 import {setupEditorialReviews} from './editorial-reviews.js';
 import {createChapterEditor} from './chapter-editor.js';
 import {setupTopToolbar, setActiveContentWindow, updateToolbarState} from './toolbar.js';
@@ -199,6 +200,7 @@ const setActiveChapterId = (chapterId, callback) => {
 	}
 };
 
+const pendingChapterSaves = new Set();
 const debouncedContentSave = debounce(async ({chapterId, field, value}) => {
 	if (field === 'target_content') {
 		const tempDiv = document.createElement('div');
@@ -214,7 +216,9 @@ const debouncedContentSave = debounce(async ({chapterId, field, value}) => {
 	}
 	
 	try {
-		await window.api.updateChapterField({chapterId, field, value});
+		const pending = window.api.updateChapterField({chapterId, field, value});
+        pendingChapterSaves.add(pending);
+        try { await pending; } finally { pendingChapterSaves.delete(pending); }
 	} catch (error) {
 		console.error(`[SAVE] Error saving ${field} for chapter ${chapterId}:`, error);
 		window.showAlert(t('editor.errorSaveField', {field: field}));
@@ -503,6 +507,7 @@ async function renderManuscript(bookData) {
 	sourceContainer.appendChild(sourceFragment);
 	targetContainer.appendChild(targetFragment);
 	setupEditorialReviews(window.routeParams.bookId, chapterEditorViews);
+    setupTranslationReview(window.routeParams.bookId, chapterEditorViews, {activeChapter: () => activeChapterId, beforeRun: async () => { debouncedContentSave.cancel(); await Promise.all([...pendingChapterSaves]); }});
 	
 	sourceContainer.querySelectorAll('a.translation-marker-link').forEach(link => {
 		if (link.textContent.trim() === '') {

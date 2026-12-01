@@ -159,5 +159,26 @@
     "completeDelete": "Ferdig — slett merknaden",
     "confirmDelete": "Vil du slette denne merknaden og markørene i begge tekster permanent? Selve teksten beholdes. Dette kan ikke angres.",
     "deleteError": "Kunne ikke slette merknaden."
+  },
+  "aiReview": {
+    "title": "Gjennomgå oversettelsen",
+    "scope": "Omfang",
+    "selected": "Gjeldende blokk / utvalg",
+    "whole": "Hele oversettelsen",
+    "model": "OpenAI-modell",
+    "low": "Tenkeinnsats: lav. Bruker dine konfigurerte API-kreditter.",
+    "prompt": "Instruksjoner for gjennomgang",
+    "cancel": "Avbryt",
+    "run": "Start gjennomgang",
+    "error": "Gjennomgangen mislyktes. Prøv igjen.",
+    "noModels": "Ingen OpenAI Terra-, Sol- eller Astra-modeller er tilgjengelige hos leverandøren.",
+    "noBlocks": "Velg en merket oversettelsesblokk og skriv instruksjoner.",
+    "saveSource": "Lagre eller avbryt endringer i originalteksten først.",
+    "working": "Oversettelsen gjennomgås. Dette kan ta litt tid. Hold siden åpen.",
+    "changed": "Teksten ble endret under gjennomgangen. Last siden på nytt for å se lagrede merknader.",
+    "finished": "Gjennomgang fullført:",
+    "blocks": "blokker",
+    "notes": "nye redaksjonelle merknader",
+    "partial": "Blokker som allerede er fullført og lagret:"
   }
 }

@@ -232,5 +232,26 @@
     "completeDelete": "Done — delete review",
     "confirmDelete": "Permanently delete this review and its markers from both texts? The manuscript wording will be kept. This cannot be undone.",
     "deleteError": "Unable to delete the review."
+  },
+  "aiReview": {
+    "title": "Review translation",
+    "scope": "Review scope",
+    "selected": "Current block / selection",
+    "whole": "Whole translation",
+    "model": "OpenAI model",
+    "low": "Thinking effort: low. Uses your configured API credits.",
+    "prompt": "Review instructions",
+    "cancel": "Cancel",
+    "run": "Run review",
+    "error": "Review failed. Please try again.",
+    "noModels": "No OpenAI Terra, Sol or Astra models are available from your provider.",
+    "noBlocks": "Choose a marked translation block and enter review instructions.",
+    "saveSource": "Save or cancel your original-text edits before reviewing.",
+    "working": "Reviewing the translation. This may take some time. Please keep this page open.",
+    "changed": "The editor changed during review. Reload to see saved findings.",
+    "finished": "Review completed:",
+    "blocks": "blocks",
+    "notes": "new editorial notes",
+    "partial": "Blocks already completed and saved:"
   }
 }

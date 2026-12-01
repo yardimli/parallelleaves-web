@@ -162,7 +162,7 @@
 		        title="{{ $tr('editor.translationMemory.openEditor', 'Translation Memory') }}">
 			<i class="bi bi-book-fill text-lg"></i>
 		</button>
-		</a>
+        <button type="button" id="js-toolbar-review-btn" class="btn btn-ghost btn-sm" title="{{ $tr('editor.aiReview.title', 'Review translation') }}"><i class="bi bi-card-checklist"></i> {{ $tr('editor.aiReview.title', 'Review translation') }}</button>
 	</div>
 	<div class="flex-grow"></div>
 	<button id="typography-settings-btn" class="btn btn-ghost btn-circle" title="{{ $tr('common.typography', '') }}">
@@ -320,11 +320,6 @@
         </div>
         <aside id="editorial-reviews-column" aria-label="{{ $tr('editor.editorialReviews.title', 'Editorial reviews') }}" class="overflow-y-auto border-l border-base-300" style="flex:0 0 20%;min-width:0;padding:12px">
             <h2 class="font-bold">{{ $tr('editor.editorialReviews.title', 'Editorial reviews') }}</h2>
-            <select id="editorial-review-filter" class="select select-bordered select-sm w-full" aria-label="{{ $tr('editor.editorialReviews.filter', 'Review status') }}">
-                <option value="open">{{ $tr('editor.editorialReviews.open', 'Open') }}</option>
-                <option value="all">{{ $tr('editor.editorialReviews.all', 'All') }}</option>
-                <option value="resolved">{{ $tr('editor.editorialReviews.resolved', 'Resolved') }}</option>
-            </select>
             <p id="editorial-review-status" role="status" class="text-sm"></p>
             <div id="editorial-review-list"></div>
         </aside>

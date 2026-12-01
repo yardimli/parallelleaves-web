@@ -9,7 +9,6 @@ export function setupEditorialReviews(bookId, editorViews) {
     if (!column) return;
     const list = document.getElementById('editorial-review-list');
     const status = document.getElementById('editorial-review-status');
-    const filter = document.getElementById('editorial-review-filter');
     const controller = new AbortController();
     dispose = () => controller.abort();
     let reviews = [], activeKey = null;
@@ -36,12 +35,12 @@ export function setupEditorialReviews(bookId, editorViews) {
             if (node === source) paragraph.classList.add('editorial-location');
             node.scrollIntoView({block:'center', behavior:'smooth'});
         }
-        status.textContent = source && target ? '' : label('missingAnchor');
+        status.textContent = target ? '' : label('missingAnchor');
         list.querySelectorAll('[data-review-key]').forEach(node => node.classList.toggle('is-active', node.dataset.reviewKey === activeKey));
     }
     function render() {
         list.replaceChildren();
-        const visible = reviews.filter(r => filter.value === 'all' || r.status === filter.value);
+        const visible = reviews;
         status.textContent = `${visible.length} / ${reviews.length}`;
         if (!visible.length) list.append(element('p', label('empty'), 'text-sm py-4'));
         for (const review of visible) {
@@ -92,7 +91,6 @@ export function setupEditorialReviews(bookId, editorViews) {
             card.append(save); list.append(card);
         }
     }
-    filter.addEventListener('change', render, {signal:controller.signal});
     function markerClick(event) {
         if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return;
         const marker = event.target.closest?.('[data-review-id]');
@@ -101,7 +99,6 @@ export function setupEditorialReviews(bookId, editorViews) {
         if (!review) return;
         event.preventDefault();
         activeKey = review.review_key;
-        if (filter.value !== 'all' && filter.value !== review.status) filter.value = 'all';
         render(); locate(review);
         list.querySelector(`[data-review-key="${CSS.escape(activeKey)}"]`)?.scrollIntoView({block:'center', behavior:'smooth'});
     }

@@ -79,7 +79,7 @@ test('review anchors persist through editing, sync both texts, confirm deletion,
         assert.doesNotMatch(await page.evaluate(()=>editor.view.state.doc.textContent),/\[\[!/);
         const after=await page.evaluate(()=>window.saved.filter(e=>e.type==='contentChanged').at(-1).payload.value);
         assert.doesNotMatch(after,/\[\[!/);
-        await page.locator('#editorial-review-filter').selectOption('all');
+        assert.equal(await page.locator('#editorial-review-filter').count(),0);
         assert.equal(await page.locator('.editorial-review-card').count(),0);
         await page.evaluate(()=>ReviewTest.setupEditorialReviews(10,views));
         await page.waitForFunction(()=>document.getElementById('editorial-review-status').textContent==='0 / 0');

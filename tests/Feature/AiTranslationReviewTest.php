@@ -1,0 +1,64 @@
+<?php
+namespace Tests\Feature;
+use Tests\TestCase;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+
+class AiTranslationReviewTest extends TestCase {
+    private string $html='<p>[[#1]]Bir <em>yanlış</em> sözcük.{{#1}}</p><p>[[#2]]İkinci blok.{{#2}}</p>';
+    protected function setUp(): void {
+        parent::setUp();
+        config(['database.default'=>'sqlite','database.connections.sqlite.database'=>':memory:','cache.default'=>'array']);DB::purge('sqlite');Cache::flush();
+        DB::statement('CREATE TABLE user_books (id INTEGER PRIMARY KEY, user_id INTEGER, codex_content TEXT)');
+        DB::statement('CREATE TABLE chapters (id INTEGER PRIMARY KEY, book_id INTEGER, source_content TEXT, target_content TEXT, updated_at TEXT)');
+        (require database_path('migrations/2026_12_01_000001_create_editorial_reviews_table.php'))->up();
+        DB::table('user_books')->insert(['id'=>10,'user_id'=>7,'codex_content'=>'Use established terminology.']);
+        DB::table('chapters')->insert(['id'=>11,'book_id'=>10,'source_content'=>'<p>[[#1]]Et galt ord.{{#1}}</p><p>[[#2]]Andre blokk.{{#2}}</p>','target_content'=>$this->html]);
+        Http::preventStrayRequests();
+        $this->fake();
+    }
+    private function fake(?array $findings=null): void {
+        Http::swap(new \Illuminate\Http\Client\Factory()); Http::preventStrayRequests(); Http::fake([
+            '*/models'=>Http::response(['data'=>[['id'=>'openai/gpt-6-sol','name'=>'Sol'],['id'=>'openai/gpt-6-terra','name'=>'Terra'],['id'=>'openai/gpt-6-astra','name'=>'Astra'],['id'=>'other/sol','name'=>'Sol'],['id'=>'openai/other','name'=>'Other']]]),
+            '*/chat/completions'=>Http::response(['choices'=>[['message'=>['content'=>json_encode(['reviews'=>$findings ?? [['note'=>'Yazımı kontrol edin.','source_quote'=>'galt ord','target_quote'=>'yanlış sözcük']]])]]]])
+        ]);
+    }
+    private function owner(): void {$u=new User;$u->id=7;$u->openrouter_api_key='test-key';$this->actingAs($u);}
+    private function payload(): array {return ['chapter_id'=>11,'block'=>1,'model'=>'openai/gpt-6-sol','prompt'=>'Check spelling and consistency.','target_html'=>DB::table('chapters')->where('id',11)->value('target_content')];}
+    public function test_models_are_restricted_and_review_adds_persistent_anchor_without_rewriting(): void {
+        $this->owner();
+        $this->getJson('/api/translation-review/models')->assertOk()->assertJsonCount(3,'models');
+        $result=$this->postJson('/api/books/10/translation-review',$this->payload())->assertOk()->assertJsonCount(1,'reviews');
+        $key=$result->json('reviews.0.review_key');$html=$result->json('target_content');
+        $this->assertStringContainsString('Bir [[!'.$key.']]<em>yanlış</em>',$html);
+        $this->assertSame($this->html,str_replace('[[!'.$key.']]','',$html));
+        $this->assertSame($html,DB::table('chapters')->where('id',11)->value('target_content'));
+        Http::assertSent(fn($r)=>str_ends_with($r->url(),'/chat/completions') && $r['reasoning']['effort']==='low' && str_contains($r['messages'][2]['content'],'Et galt ord.') && !str_contains($r['messages'][2]['content'],'Andre blokk.'));
+        $this->postJson('/api/books/10/translation-review',$this->payload())->assertOk()->assertJsonCount(0,'reviews');
+        $this->assertSame(1,DB::table('editorial_reviews')->count());
+    }
+    public function test_invalid_models_unowned_books_and_stale_snapshots_are_rejected(): void {
+        $this->postJson('/api/books/10/translation-review',$this->payload())->assertUnauthorized();
+        $this->owner();
+        $this->postJson('/api/books/10/translation-review',array_replace($this->payload(),['model'=>'other/sol']))->assertUnprocessable();
+        $this->postJson('/api/books/10/translation-review',array_replace($this->payload(),['target_html'=>'old']))->assertStatus(409);
+        $this->postJson('/api/books/10/translation-review',array_replace($this->payload(),['chapter_id'=>99]))->assertNotFound();
+        $this->postJson('/api/books/10/translation-review',array_replace($this->payload(),['block'=>99]))->assertUnprocessable();
+        $u=new User;$u->id=8;$this->actingAs($u)->postJson('/api/books/10/translation-review',$this->payload())->assertNotFound();
+        $this->assertSame(0,DB::table('editorial_reviews')->count());
+    }
+    public function test_invalid_model_quotes_do_not_create_notes_or_change_text(): void {
+        $this->owner();$this->fake([['note'=>'Wrong','source_quote'=>'galt','target_quote'=>'invented quotation']]);
+        $this->postJson('/api/books/10/translation-review',$this->payload())->assertStatus(502);
+        $this->assertSame(0,DB::table('editorial_reviews')->count());
+        $this->assertSame($this->html,DB::table('chapters')->where('id',11)->value('target_content'));
+    }
+    public function test_concurrent_edits_are_preserved(): void {
+        $this->owner();app(\App\Services\TranslationReview::class)->models();
+        Http::swap(new \Illuminate\Http\Client\Factory()); Http::preventStrayRequests(); Http::fake(['*/chat/completions'=>function(){DB::table('chapters')->where('id',11)->update(['target_content'=>'New human edit']);return Http::response(['choices'=>[['message'=>['content'=>'{"reviews":[]}']]]]);}]);
+        $this->postJson('/api/books/10/translation-review',$this->payload())->assertStatus(409);
+        $this->assertSame('New human edit',DB::table('chapters')->where('id',11)->value('target_content'));
+    }
+}
