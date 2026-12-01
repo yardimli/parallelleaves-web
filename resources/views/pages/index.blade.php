@@ -91,7 +91,9 @@
 			@php
 				$sourceWords = (int) ($book['source_word_count'] ?? 0);
 				$targetWords = (int) ($book['target_word_count'] ?? 0);
-				$progress = $sourceWords > 0 ? round(($targetWords / $sourceWords) * 100) : ($targetWords > 0 ? 100 : 0);
+				$sourceBlocks = (int) ($book['source_block_count'] ?? 0);
+                $translatedBlocks = (int) ($book['translated_block_count'] ?? 0);
+                $progress = $sourceBlocks > 0 ? round(($translatedBlocks / $sourceBlocks) * 100) : 0;
 				$progress = min(100, max(0, $progress));
 				$updatedAt = $book['updated_at'] ?? null;
 				$coverPath = $book['cover_path'] ?? null;

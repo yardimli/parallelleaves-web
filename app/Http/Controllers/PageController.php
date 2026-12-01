@@ -66,6 +66,13 @@
 					$bookData['source_word_count'] = $chapters->sum(fn(Chapter $chapter) => countWordsInHtml($chapter->source_content ?? ''));
 					$bookData['target_word_count'] = $chapters->sum(fn(Chapter $chapter) => countWordsInHtml($chapter->target_content ?? ''));
 
+                    $bookData['source_block_count'] = 0;
+                    $bookData['translated_block_count'] = 0;
+                    foreach ($chapters as $chapter) {
+                        $counts = \App\Support\TranslationProgress::counts($chapter->source_content ?? '', $chapter->target_content ?? '');
+                        $bookData['source_block_count'] += $counts['source'];
+                        $bookData['translated_block_count'] += $counts['translated'];
+                    }
 					if (!empty($bookData['cover_path'])) {
 						$bookData['cover_path'] = '/storage/userData/images/' . $bookData['cover_path'];
 					}
