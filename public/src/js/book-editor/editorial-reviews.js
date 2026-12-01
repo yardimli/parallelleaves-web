@@ -49,10 +49,12 @@ export function setupEditorialReviews(bookId, editorViews) {
             const jump = element('button', `${label('locate')} · ${review.review_key}`, 'btn btn-ghost btn-sm h-auto text-left');
             jump.type = 'button'; jump.addEventListener('click', () => locate(review));
             card.append(jump, element('p', review.note, 'text-sm whitespace-pre-wrap'));
-            const details = element('details'); details.append(element('summary', label('originalQuotes')));
-            if (review.source_quote) details.append(element('p', review.source_quote, 'text-sm whitespace-pre-wrap'));
-            if (review.target_quote) details.append(element('p', review.target_quote, 'text-sm whitespace-pre-wrap'));
-            card.append(details);
+            for (const [key, quote] of [['sourceQuote', review.source_quote], ['targetQuote', review.target_quote]]) {
+                if (!quote) continue;
+                const excerpt = element('div', null, 'mt-2');
+                excerpt.append(element('p', label(key), 'text-xs font-semibold'), element('blockquote', quote, 'text-sm whitespace-pre-wrap'));
+                card.append(excerpt);
+            }
             const save = element('button', label('completeDelete'), 'btn btn-sm mt-2');
             save.type = 'button';
             save.addEventListener('click', async () => {

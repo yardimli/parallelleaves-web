@@ -158,7 +158,9 @@
     "missingAnchor": "Et anker mangler i en eller begge tekster. Se de opprinnelige sitatene.",
     "completeDelete": "Ferdig — slett merknaden",
     "confirmDelete": "Vil du slette denne merknaden og markørene i begge tekster permanent? Selve teksten beholdes. Dette kan ikke angres.",
-    "deleteError": "Kunne ikke slette merknaden."
+    "deleteError": "Kunne ikke slette merknaden.",
+    "sourceQuote": "Kildetekst",
+    "targetQuote": "Oversettelse"
   },
   "aiReview": {
     "title": "Gjennomgå oversettelsen",

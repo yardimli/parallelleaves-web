@@ -231,7 +231,9 @@
     "missingAnchor": "An anchor is missing in one or both texts. Check the original quotations; no location was guessed.",
     "completeDelete": "Done — delete review",
     "confirmDelete": "Permanently delete this review and its markers from both texts? The manuscript wording will be kept. This cannot be undone.",
-    "deleteError": "Unable to delete the review."
+    "deleteError": "Unable to delete the review.",
+    "sourceQuote": "Source",
+    "targetQuote": "Translation"
   },
   "aiReview": {
     "title": "Review translation",

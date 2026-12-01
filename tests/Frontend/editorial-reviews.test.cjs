@@ -43,6 +43,11 @@ test('review anchors persist through editing, sync both texts, confirm deletion,
             ReviewTest.setupEditorialReviews(10,views);
         },JSON.parse(fs.readFileSync(path.join(root,'lang/en/editor.json'),'utf8')));
         await page.locator('[data-review-key="m-1"]').waitFor();
+        assert.equal(await page.locator('.editorial-review-card details, .editorial-review-card summary').count(),0);
+        assert.equal(await page.locator('.editorial-review-card blockquote').nth(0).innerText(),'Daler');
+        assert.equal(await page.locator('.editorial-review-card blockquote').nth(1).innerText(),'Akçe');
+        assert.ok(await page.locator('.editorial-review-card blockquote').nth(0).isVisible());
+        assert.ok(await page.locator('.editorial-review-card blockquote').nth(1).isVisible());
         const widths=await page.evaluate(()=>['js-source-column-container','js-target-column-container','editorial-reviews-column'].map(id=>document.getElementById(id).getBoundingClientRect().width));
         assert.deepEqual(widths,[600,600,300]);
         await page.locator('#js-target-column-container [data-review-id="m-1"]').click();
