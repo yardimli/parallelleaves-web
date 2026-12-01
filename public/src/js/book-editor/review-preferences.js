@@ -18,9 +18,10 @@ export function defaultReviewPrompt(position = DEFAULT_REVIEW_POSITION) {
 }
 
 export function loadReviewPreferences() {
-    const preferences = {position: DEFAULT_REVIEW_POSITION, prompts: {}};
+    const preferences = {position: DEFAULT_REVIEW_POSITION, prompts: {}, model: ''};
     try {
         const saved = JSON.parse(localStorage.getItem(REVIEW_PREFERENCES_KEY));
+        if (typeof saved?.model === 'string' && saved.model.length <= 200) preferences.model = saved.model;
         if (Number.isInteger(saved?.position) && saved.position >= -3 && saved.position <= 3) preferences.position = saved.position;
         for (const position of Object.keys(REVIEW_APPROACHES)) {
             if (typeof saved?.prompts?.[position] === 'string' && saved.prompts[position].length <= 20000) preferences.prompts[position] = saved.prompts[position];

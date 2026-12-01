@@ -11,7 +11,7 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   const page=await browser.newPage();let requests=[],fail=false;
   await page.route('http://review.test/**',async route=>{
    const url=route.request().url();
-   if(url.endsWith('/models')) return route.fulfill({json:{models:[{id:'openai/gpt-6-sol',name:'OpenAI Sol'}]}});
+   if(url.endsWith('/models')) return route.fulfill({json:{models:[{id:'openai/gpt-6-astra',name:'OpenAI Astra'},{id:'openai/gpt-6-sol',name:'OpenAI Sol'}]}});
    if(url.endsWith('/translation-review')) {
     const body=route.request().postDataJSON(); requests.push(body);
     await new Promise(r=>setTimeout(r,100));
@@ -38,10 +38,12 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   },JSON.parse(fs.readFileSync(path.join(root,'lang/en/editor.json'),'utf8')));
   assert.deepEqual(await page.evaluate(()=>intersection),[1]);
   await page.locator('#js-toolbar-review-btn').click();
-  await page.locator('#ai-review-model option').waitFor({state:'attached'});
+  await page.locator('#ai-review-model option').first().waitFor({state:'attached'});
   assert.equal(await page.locator('#ai-review-scope').inputValue(),'selected');
   assert.match(await page.locator('#ai-review-scope option').first().textContent(),/\(2\)/);
+  await page.locator('#ai-review-model').selectOption('openai/gpt-6-sol');
   const slider=page.locator('#ai-review-approach');
+  assert.equal(await page.locator('#ai-review-model').inputValue(),'openai/gpt-6-sol');
   assert.equal(await slider.inputValue(),'1');
   assert.equal(await page.locator('#ai-review-approach-value').textContent(),'Slightly free');
   const defaults=[];
@@ -65,7 +67,8 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   // Preferences are shared with another book and restored when opening a fresh dialog.
   await page.evaluate(()=>Review.setupTranslationReview(20,views,{activeChapter:()=>11,beforeRun:async()=>{}}));
   await page.locator('#js-toolbar-review-btn').click();
-  await page.locator('#ai-review-model option').waitFor({state:'attached'});
+  await page.locator('#ai-review-model option').first().waitFor({state:'attached'});
+  assert.equal(await page.locator('#ai-review-model').inputValue(),'openai/gpt-6-sol');
   assert.equal(await slider.inputValue(),'1');
   assert.equal(await page.locator('#ai-review-prompt').inputValue(),'My freer-reading instructions.');
   await page.getByRole('button',{name:'Restore default for this position'}).click();
@@ -77,12 +80,13 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   await page.waitForFunction(()=>alerts.length===1);
   assert.deepEqual(requests.map(r=>r.block),[1,2]);
   assert.equal(requests[0].prompt,'Only check spelling.');
+  assert.equal(requests[0].model,'openai/gpt-6-sol');
   assert.match(await page.evaluate(()=>ed.view.state.doc.textContent),/\[\[!ai-test\]\]/);
   assert.equal(await page.locator('dialog[open]').count(),0);
   // Whole manuscript is explicit; a provider failure still removes the blocking spinner.
   fail=true;
   await page.locator('#js-toolbar-review-btn').click();
-  await page.locator('#ai-review-model option').waitFor({state:'attached'});
+  await page.locator('#ai-review-model option').first().waitFor({state:'attached'});
   await page.locator('#ai-review-scope').selectOption('all');
   await page.getByRole('button',{name:'Run review',exact:true}).click();
   await page.waitForFunction(()=>alerts.length===2);
@@ -91,6 +95,7 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   // Browser persistence survives navigation without any preference database/API request.
   await page.reload();
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('parallel-leaves.translation-review.preferences.v1')));
+  assert.equal(stored.model,'openai/gpt-6-sol');
   assert.equal(stored.position,1);
   assert.equal(stored.prompts['1'],'Only check spelling.');
   assert.equal(stored.prompts['-2'],'My closer-reading instructions.');

@@ -65,6 +65,7 @@ export function setupTranslationReview(bookId, views, {activeChapter, beforeRun}
         const model=add('select','','select select-bordered w-full'); model.id='ai-review-model'; modelLabel.htmlFor=model.id;
         add('p',label('low'),'text-sm');
         const preferences=loadReviewPreferences();
+        model.addEventListener('change',()=>{preferences.model=model.value;saveReviewPreferences(preferences);});
         const approachLabel=add('label',label('approach'),'block mt-3');
         const approach=add('input','','range range-sm w-full');
         approach.id='ai-review-approach'; approachLabel.htmlFor=approach.id;
@@ -104,6 +105,7 @@ export function setupTranslationReview(bookId, views, {activeChapter, beforeRun}
             if (!response.ok) throw new Error(data.message || label('error'));
             for (const m of data.models) model.add(new Option(m.name,m.id));
             if (!model.options.length) throw new Error(label('noModels'));
+            if ([...model.options].some(option=>option.value===preferences.model)) model.value=preferences.model;
             run.disabled=false;
         } catch(e) {error.textContent=e.message;}
         run.onclick=async()=>{
