@@ -42,6 +42,7 @@
 	Route::middleware('auth')->group(function () {
 		Route::get('/dashboard', [PageController::class, 'dashboard']);
         Route::get('/api/translation-review/models', [\App\Http\Controllers\Api\AiTranslationReviewController::class, 'models']);
+        Route::post('/api/books/{bookId}/translation-review/batch', [\App\Http\Controllers\Api\AiTranslationReviewController::class, 'batch']);
         Route::post('/api/books/{bookId}/translation-review', [\App\Http\Controllers\Api\AiTranslationReviewController::class, 'run']);
         Route::get('/api/books/{bookId}/editorial-reviews', [\App\Http\Controllers\Api\EditorialReviewsController::class, 'index']);
         Route::patch('/api/books/{bookId}/editorial-reviews/{key}', [\App\Http\Controllers\Api\EditorialReviewsController::class, 'update']);

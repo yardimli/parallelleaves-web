@@ -269,6 +269,17 @@
       "4": "Slightly free",
       "5": "Free",
       "6": "Very free"
-    }
+    },
+    "startOver": "Whole book — start over (keep existing reviews)",
+    "resume": "Resume saved whole-book review",
+    "resumeHelp": "Resume uses the saved model and prompt. Changed blocks are reviewed again. Start over keeps existing reviews and looks for additional issues. Only blocks with source and translation are reviewed.",
+    "stop": "Stop after current batch",
+    "stopping": "Stopping after this batch is saved…",
+    "stopped": "Review stopped. Progress saved.",
+    "remaining": "remaining",
+    "sourceWords": "source words",
+    "batch": "Batch",
+    "storageError": "Browser storage is unavailable. Enable localStorage to save review progress.",
+    "resumeModelMissing": "The saved model is unavailable. Choose Start over to use another model."
   }
 }

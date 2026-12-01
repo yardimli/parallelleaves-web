@@ -196,6 +196,17 @@
       "4": "Biraz serbest",
       "5": "Serbest",
       "6": "Çok serbest"
-    }
+    },
+    "startOver": "Tüm kitap — baştan başla (mevcut notları koru)",
+    "resume": "Kaydedilmiş kitap incelemesine devam et",
+    "resumeHelp": "Devam ederken kayıtlı model ve istem kullanılır. Değişen bloklar yeniden incelenir. Baştan başlamak mevcut notları korur ve yeni sorunlar arar. Yalnızca kaynak ve çevirisi bulunan bloklar incelenir.",
+    "stop": "Bu gruptan sonra durdur",
+    "stopping": "Bu grup kaydedildikten sonra durduruluyor…",
+    "stopped": "İnceleme durduruldu. İlerleme kaydedildi.",
+    "remaining": "kalan",
+    "sourceWords": "kaynak kelime",
+    "batch": "Grup",
+    "storageError": "Tarayıcı depolaması kullanılamıyor. İlerlemeyi kaydetmek için localStorage erişimini açın.",
+    "resumeModelMissing": "Kayıtlı model kullanılamıyor. Başka model için baştan başlayın."
   }
 }

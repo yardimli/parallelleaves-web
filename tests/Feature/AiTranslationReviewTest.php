@@ -78,7 +78,46 @@ class AiTranslationReviewTest extends TestCase {
         $this->assertTrue(DB::table('editorial_reviews')->where('review_key','ai-43421e23-49a3-45c0-8558-32cc766c8bd4')->exists());
         // A review without a current text anchor still reserves its number; numbering grows past four digits.
         DB::table('editorial_reviews')->insert(['book_id'=>10,'chapter_id'=>12,'review_key'=>'r-9999','note'=>'Unanchored existing note','status'=>'open']);
-        $this->fake([array_replace($finding,['note'=>'Third new note'])]);
-        $this->postJson('/api/books/10/translation-review',$this->payload())->assertOk()->assertJsonPath('reviews.0.review_key','r-10000');
+        $this->fake([['note'=>'Third new note','source_quote'=>'Andre blokk.','target_quote'=>'İkinci blok.']]);
+        $this->postJson('/api/books/10/translation-review',array_replace($this->payload(),['block'=>2]))->assertOk()->assertJsonPath('reviews.0.review_key','r-10000');
+    }
+
+    private function batchPayload(): array {
+        return ['model'=>'openai/gpt-6-sol','prompt'=>'Find major meaning errors.',
+            'blocks'=>[['chapter_id'=>11,'block'=>1],['chapter_id'=>11,'block'=>2]],
+            'chapters'=>[['chapter_id'=>11,'target_html'=>DB::table('chapters')->where('id',11)->value('target_content')]]];
+    }
+    public function test_batch_uses_one_request_and_keeps_existing_reviews_while_adding_new_ones(): void {
+        $this->owner();
+        DB::table('editorial_reviews')->insert(['book_id'=>10,'chapter_id'=>11,'review_key'=>'r-0001','note'=>'Already flagged','source_quote'=>'galt ord','target_quote'=>'yanlış sözcük','status'=>'open']);
+        $this->fake([
+            ['block_index'=>0,'note'=>'Reworded duplicate','source_quote'=>'galt ord','target_quote'=>'yanlış sözcük'],
+            ['block_index'=>1,'note'=>'New issue','source_quote'=>'Andre blokk.','target_quote'=>'İkinci blok.']
+        ]);
+        $response=$this->postJson('/api/books/10/translation-review/batch',$this->batchPayload())->assertOk()->assertJsonCount(1,'reviews')->assertJsonPath('reviews.0.review_key','r-0002');
+        $this->assertStringContainsString('[[#2]][[!r-0002]]',$response->json('chapters.0.target_content'));
+        $this->assertSame('Already flagged',DB::table('editorial_reviews')->where('review_key','r-0001')->value('note'));
+        $this->assertSame(2,DB::table('editorial_reviews')->count());
+        Http::assertSent(fn($r)=>str_ends_with($r->url(),'/chat/completions') && str_contains($r['messages'][2]['content'],'Already flagged') && str_contains($r['messages'][2]['content'],'Andre blokk.'));
+        $this->assertCount(1,Http::recorded(fn($r)=>str_ends_with($r->url(),'/chat/completions')));
+    }
+    public function test_batch_rejects_wrong_block_quotes_and_stale_snapshots_atomically(): void {
+        $this->owner();
+        $this->fake([['block_index'=>1,'note'=>'Wrong block','source_quote'=>'galt ord','target_quote'=>'yanlış sözcük']]);
+        $this->postJson('/api/books/10/translation-review/batch',$this->batchPayload())->assertStatus(502);
+        $this->assertSame(0,DB::table('editorial_reviews')->count());
+        $payload=$this->batchPayload();$payload['chapters'][0]['target_html']='stale';
+        $this->postJson('/api/books/10/translation-review/batch',$payload)->assertStatus(409);
+        $this->assertSame($this->html,DB::table('chapters')->where('id',11)->value('target_content'));
+    }
+    public function test_batch_checks_every_chapter_after_provider_returns(): void {
+        $this->owner();app(\App\Services\TranslationReview::class)->models();
+        DB::table('chapters')->insert(['id'=>12,'book_id'=>10,'source_content'=>'[[#3]]Three{{#3}}','target_content'=>'[[#3]]Uc{{#3}}']);
+        $payload=$this->batchPayload();$payload['blocks'][]=['chapter_id'=>12,'block'=>3];$payload['chapters'][]=['chapter_id'=>12,'target_html'=>'[[#3]]Uc{{#3}}'];
+        Http::swap(new \Illuminate\Http\Client\Factory());Http::preventStrayRequests();
+        Http::fake(['*/chat/completions'=>function(){DB::table('chapters')->where('id',12)->update(['target_content'=>'Human change']);return Http::response(['choices'=>[['message'=>['content'=>'{"reviews":[]}']]]]);}]);
+        $this->postJson('/api/books/10/translation-review/batch',$payload)->assertStatus(409);
+        $this->assertSame('Human change',DB::table('chapters')->where('id',12)->value('target_content'));
+        $this->assertSame(0,DB::table('editorial_reviews')->count());
     }
 }

@@ -196,6 +196,17 @@
       "4": "Litt fri",
       "5": "Fri",
       "6": "Svært fri"
-    }
+    },
+    "startOver": "Hele boken — start på nytt (behold merknader)",
+    "resume": "Fortsett lagret bokgjennomgang",
+    "resumeHelp": "Fortsett med lagret modell og instruksjon. Endrede blokker gjennomgås på nytt. Ny start beholder merknader og ser etter flere problemer. Bare blokker med kilde og oversettelse gjennomgås.",
+    "stop": "Stopp etter denne gruppen",
+    "stopping": "Stopper når gruppen er lagret…",
+    "stopped": "Gjennomgangen stoppet. Fremdriften er lagret.",
+    "remaining": "gjenstår",
+    "sourceWords": "kildeord",
+    "batch": "Gruppe",
+    "storageError": "Nettleserlagring er utilgjengelig. Aktiver localStorage for å lagre fremdriften.",
+    "resumeModelMissing": "Den lagrede modellen er utilgjengelig. Start på nytt for å bruke en annen modell."
   }
 }
