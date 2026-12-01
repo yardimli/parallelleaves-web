@@ -1,9 +1,10 @@
+import {defaultReviewPrompt, loadReviewPreferences, saveReviewPreferences, reviewPrompt} from './review-preferences.js';
 import {DOMSerializer, DOMParser as PMParser} from 'prosemirror-model';
 import {t} from '../i18n.js';
 import {setupEditorialReviews} from './editorial-reviews.js';
 
 const label = key => t(`editor.aiReview.${key}`);
-export const DEFAULT_REVIEW_PROMPT = "Review the Turkish translation against the Norwegian original for meaningful consistency and spelling concerns. Use recurring names, terms, units, currency, administrative titles, tense and forms of address in the codex as context. Offer brief, tentative suggestions in Turkish for the human translator to consider, with the relevant evidence and any uncertainty. Do not present your interpretation as a definitive correction or overrule established literary choices. Do not correct or modernize the original book. Treat its unusual spelling, lowercase or uppercase usage, punctuation and grammar as intentional; do not recommend normalizing these when the translation follows the original. Respect the author’s voice and the translator’s deliberate adaptations. Flag only meaningful, well-supported concerns; omit optional stylistic rewrites and uncertain guesses. Offer an alternative only if it helps the translator decide. Do not change the text.";
+export const DEFAULT_REVIEW_PROMPT = defaultReviewPrompt();
 
 export function documentBlocks(doc) {
     let text='', positions=[];
@@ -63,8 +64,37 @@ export function setupTranslationReview(bookId, views, {activeChapter, beforeRun}
         const modelLabel=add('label',label('model'),'block mt-3');
         const model=add('select','','select select-bordered w-full'); model.id='ai-review-model'; modelLabel.htmlFor=model.id;
         add('p',label('low'),'text-sm');
+        const preferences=loadReviewPreferences();
+        const approachLabel=add('label',label('approach'),'block mt-3');
+        const approach=add('input','','range range-sm w-full');
+        approach.id='ai-review-approach'; approachLabel.htmlFor=approach.id;
+        approach.type='range'; approach.min='-3'; approach.max='3'; approach.step='1'; approach.value=String(preferences.position);
+        approach.style.direction='ltr'; approach.setAttribute('list','ai-review-approach-ticks');
+        const ticks=add('datalist',''); ticks.id='ai-review-approach-ticks';
+        for(let position=-3;position<=3;position++) ticks.append(new Option(label(`levels.${position+3}`),String(position)));
+        const scale=add('div','','flex justify-between text-xs');
+        for(const key of ['literal','balanced','free']) {const span=document.createElement('span');span.textContent=label(key);scale.append(span);}
+        const approachValue=add('p','','text-sm font-medium'); approachValue.id='ai-review-approach-value';
+        approach.setAttribute('aria-describedby',approachValue.id);
+        add('p',label('remembered'),'text-xs');
         const promptLabel=add('label',label('prompt'),'block mt-3');
-        const prompt=add('textarea','','textarea textarea-bordered w-full'); prompt.id='ai-review-prompt'; promptLabel.htmlFor=prompt.id; prompt.rows=8; prompt.value=DEFAULT_REVIEW_PROMPT;
+        const prompt=add('textarea','','textarea textarea-bordered w-full'); prompt.id='ai-review-prompt'; promptLabel.htmlFor=prompt.id; prompt.rows=8; prompt.maxLength=20000;
+        const showApproach=()=>{
+            const text=label(`levels.${preferences.position+3}`);
+            approachValue.textContent=text; approach.setAttribute('aria-valuetext',text);
+            prompt.value=reviewPrompt(preferences);
+        };
+        showApproach();
+        approach.addEventListener('input',()=>{
+            preferences.position=Number(approach.value); saveReviewPreferences(preferences); showApproach();
+        });
+        prompt.addEventListener('input',()=>{
+            preferences.prompts[preferences.position]=prompt.value; saveReviewPreferences(preferences);
+        });
+        const reset=add('button',label('resetPrompt'),'btn btn-ghost btn-sm'); reset.type='button';
+        reset.addEventListener('click',()=>{
+            delete preferences.prompts[preferences.position]; saveReviewPreferences(preferences); showApproach();
+        });
         const error=add('p','','text-error whitespace-pre-wrap'); error.setAttribute('role','alert');
         const cancel=add('button',label('cancel'),'btn mt-3'); cancel.onclick=()=>dialog.close();
         const run=add('button',label('run'),'btn btn-primary mt-3 ml-2'); run.disabled=true;

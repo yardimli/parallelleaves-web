@@ -41,6 +41,35 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   await page.locator('#ai-review-model option').waitFor({state:'attached'});
   assert.equal(await page.locator('#ai-review-scope').inputValue(),'selected');
   assert.match(await page.locator('#ai-review-scope option').first().textContent(),/\(2\)/);
+  const slider=page.locator('#ai-review-approach');
+  assert.equal(await slider.inputValue(),'1');
+  assert.equal(await page.locator('#ai-review-approach-value').textContent(),'Slightly free');
+  const defaults=[];
+  for(let position=-3;position<=3;position++) {
+   await slider.fill(String(position));
+   defaults.push(await page.locator('#ai-review-prompt').inputValue());
+  }
+  assert.equal(new Set(defaults).size,7);
+  assert.match(defaults[0],/Very literal focus/);
+  assert.match(defaults[6],/Very free focus/);
+  await slider.fill('-2');
+  await page.locator('#ai-review-prompt').fill('My closer-reading instructions.');
+  await slider.fill('1');
+  assert.equal(await page.locator('#ai-review-prompt').inputValue(),defaults[4]);
+  await page.locator('#ai-review-prompt').fill('My freer-reading instructions.');
+  await slider.fill('-2');
+  assert.equal(await page.locator('#ai-review-prompt').inputValue(),'My closer-reading instructions.');
+  await slider.fill('1');
+  assert.equal(await page.locator('#ai-review-prompt').inputValue(),'My freer-reading instructions.');
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  // Preferences are shared with another book and restored when opening a fresh dialog.
+  await page.evaluate(()=>Review.setupTranslationReview(20,views,{activeChapter:()=>11,beforeRun:async()=>{}}));
+  await page.locator('#js-toolbar-review-btn').click();
+  await page.locator('#ai-review-model option').waitFor({state:'attached'});
+  assert.equal(await slider.inputValue(),'1');
+  assert.equal(await page.locator('#ai-review-prompt').inputValue(),'My freer-reading instructions.');
+  await page.getByRole('button',{name:'Restore default for this position'}).click();
+  assert.equal(await page.locator('#ai-review-prompt').inputValue(),defaults[4]);
   await page.locator('#ai-review-prompt').fill('Only check spelling.');
   await page.getByRole('button',{name:'Run review',exact:true}).click();
   await page.getByRole('status').filter({hasText:'This may take some time'}).waitFor();
@@ -59,5 +88,11 @@ test('review selects intersecting blocks, edits prompt, blocks the screen, persi
   await page.waitForFunction(()=>alerts.length===2);
   assert.match(await page.evaluate(()=>alerts[1]),/Provider unavailable/);
   assert.equal(await page.locator('dialog[open]').count(),0);
+  // Browser persistence survives navigation without any preference database/API request.
+  await page.reload();
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('parallel-leaves.translation-review.preferences.v1')));
+  assert.equal(stored.position,1);
+  assert.equal(stored.prompts['1'],'Only check spelling.');
+  assert.equal(stored.prompts['-2'],'My closer-reading instructions.');
  }finally{await browser.close();}
 });

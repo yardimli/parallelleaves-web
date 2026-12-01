@@ -252,6 +252,21 @@
     "finished": "Review completed:",
     "blocks": "blocks",
     "notes": "new editorial notes",
-    "partial": "Blocks already completed and saved:"
+    "partial": "Blocks already completed and saved:",
+    "approach": "Translation approach",
+    "literal": "Literal",
+    "balanced": "Balanced",
+    "free": "Free",
+    "remembered": "Saved in this browser across books. Each position remembers its own edited prompt.",
+    "resetPrompt": "Restore default for this position",
+    "levels": {
+      "0": "Very literal",
+      "1": "Literal",
+      "2": "Slightly literal",
+      "3": "Balanced",
+      "4": "Slightly free",
+      "5": "Free",
+      "6": "Very free"
+    }
   }
 }

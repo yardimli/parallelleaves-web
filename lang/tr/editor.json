@@ -179,6 +179,21 @@
     "finished": "İnceleme tamamlandı:",
     "blocks": "blok",
     "notes": "yeni editör notu",
-    "partial": "Tamamlanıp kaydedilen bloklar:"
+    "partial": "Tamamlanıp kaydedilen bloklar:",
+    "approach": "Çeviri yaklaşımı",
+    "literal": "Kaynağa yakın",
+    "balanced": "Dengeli",
+    "free": "Serbest",
+    "remembered": "Bu tarayıcıda tüm kitaplar için hatırlanır. Her konum kendi düzenlenmiş talimatını saklar.",
+    "resetPrompt": "Bu konumun varsayılanını geri yükle",
+    "levels": {
+      "0": "Çok sıkı bağlılık",
+      "1": "Kaynağa yakın",
+      "2": "Biraz kaynağa yakın",
+      "3": "Dengeli",
+      "4": "Biraz serbest",
+      "5": "Serbest",
+      "6": "Çok serbest"
+    }
   }
 }

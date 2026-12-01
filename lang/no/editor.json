@@ -179,6 +179,21 @@
     "finished": "Gjennomgang fullført:",
     "blocks": "blokker",
     "notes": "nye redaksjonelle merknader",
-    "partial": "Blokker som allerede er fullført og lagret:"
+    "partial": "Blokker som allerede er fullført og lagret:",
+    "approach": "Oversettelsestilnærming",
+    "literal": "Bokstavelig",
+    "balanced": "Balansert",
+    "free": "Fri",
+    "remembered": "Lagres i denne nettleseren på tvers av bøker. Hvert trinn husker sine egne redigerte instruksjoner.",
+    "resetPrompt": "Gjenopprett standarden for dette trinnet",
+    "levels": {
+      "0": "Svært bokstavelig",
+      "1": "Bokstavelig",
+      "2": "Litt bokstavelig",
+      "3": "Balansert",
+      "4": "Litt fri",
+      "5": "Fri",
+      "6": "Svært fri"
+    }
   }
 }
