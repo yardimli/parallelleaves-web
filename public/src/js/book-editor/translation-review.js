@@ -3,7 +3,7 @@ import {t} from '../i18n.js';
 import {setupEditorialReviews} from './editorial-reviews.js';
 
 const label = key => t(`editor.aiReview.${key}`);
-export const DEFAULT_REVIEW_PROMPT = 'Review the Turkish translation against the Norwegian original for translation consistency and spelling. Check recurring names, terms, units, currency, administrative titles, tense and forms of address against the codex. Respect literary language and the translator’s established choices. Flag only meaningful, well-supported issues, not optional stylistic rewrites. Explain each issue briefly in Turkish and suggest a correction. Do not change the text.';
+export const DEFAULT_REVIEW_PROMPT = "Review the Turkish translation against the Norwegian original for meaningful consistency and spelling concerns. Use recurring names, terms, units, currency, administrative titles, tense and forms of address in the codex as context. Offer brief, tentative suggestions in Turkish for the human translator to consider, with the relevant evidence and any uncertainty. Do not present your interpretation as a definitive correction or overrule established literary choices. Do not correct or modernize the original book. Treat its unusual spelling, lowercase or uppercase usage, punctuation and grammar as intentional; do not recommend normalizing these when the translation follows the original. Respect the author’s voice and the translator’s deliberate adaptations. Flag only meaningful, well-supported concerns; omit optional stylistic rewrites and uncertain guesses. Offer an alternative only if it helps the translator decide. Do not change the text.";
 
 export function documentBlocks(doc) {
     let text='', positions=[];
