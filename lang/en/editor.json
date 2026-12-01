@@ -213,5 +213,21 @@
       "error": "Error: {message}",
       "cancelled": "Cancelled."
     }
+  },
+  "editorialReviews": {
+    "title": "Editorial reviews",
+    "filter": "Review status",
+    "open": "Open",
+    "all": "All",
+    "resolved": "Resolved",
+    "locate": "Go to passage",
+    "originalQuotes": "Original quotations",
+    "resolutionNote": "Decision note (optional)",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "empty": "No reviews in this view.",
+    "loading": "Loading reviews…",
+    "loadError": "Unable to load reviews.",
+    "missingAnchor": "An anchor is missing in one or both texts. Check the original quotations; no location was guessed."
   }
 }

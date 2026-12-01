@@ -37,6 +37,21 @@ const nodes = basicSchema.spec.nodes.update('blockquote', {
 	},
 });
 
+// Plain-text anchors survive ordinary save/reload and are stripped only from reader exports.
+const editorialPlugin = new Plugin({state:{init:()=>null, apply:(tr,value)=>tr.getMeta('editorial-location') !== undefined ? tr.getMeta('editorial-location') : value}, props: {decorations(state) {
+    const marks = [];
+    state.doc.descendants((node, pos) => {
+        const active = editorialPlugin.getState(state);
+        if (active && node.isTextblock && node.textContent.includes(`[[!${active}]]`)) marks.push(Decoration.node(pos,pos+node.nodeSize,{class:'editorial-location'}));
+        if (!node.isText) return;
+        for (const match of node.text.matchAll(/\[\[!([A-Za-z0-9][A-Za-z0-9_-]{0,63})\]\]/g)) {
+            marks.push(Decoration.inline(pos + match.index, pos + match.index + match[0].length,
+                {class:'editorial-marker', 'data-review-id':match[1], role:'button', tabindex:'0'}));
+        }
+    });
+    return DecorationSet.create(state.doc, marks);
+}}});
+
 const schema = new Schema({
 	nodes: addListNodes(nodes, 'paragraph+', 'block'),
 	marks: {
@@ -391,6 +406,7 @@ export function createChapterEditor(mount, emit) {
 				doc: doc,
 				plugins: [
 					history(),
+                    editorialPlugin,
 					keymap({'Mod-z': undo, 'Mod-y': redo}),
 					keymap(baseKeymap),
 					createShortcutKeymap(postToParent),

@@ -41,6 +41,8 @@
 
 	Route::middleware('auth')->group(function () {
 		Route::get('/dashboard', [PageController::class, 'dashboard']);
+        Route::get('/api/books/{bookId}/editorial-reviews', [\App\Http\Controllers\Api\EditorialReviewsController::class, 'index']);
+        Route::patch('/api/books/{bookId}/editorial-reviews/{key}', [\App\Http\Controllers\Api\EditorialReviewsController::class, 'update']);
 		Route::get('/books/{bookId}/archive', [\App\Http\Controllers\BookArchiveController::class, 'download'])->name('books.archive');
 		Route::get('/chapter-editor/{bookId}/{chapterId?}', [PageController::class, 'chapterEditor']);
 		Route::get('/chat/{bookId}', [PageController::class, 'chatWindow']);

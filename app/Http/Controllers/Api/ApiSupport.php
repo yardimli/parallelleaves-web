@@ -23,6 +23,7 @@
 
 	function htmlToPlainText(string $html): string
 	{
+        $html = \App\Support\EditorialMarkers::strip($html);
 		if (!$html) {
 			return '';
 		}
@@ -237,7 +238,7 @@
 				foreach ($matches as $match) {
 					$number = (int)$match[1];
 					$content = preg_replace('/(\[\[#\d+\]\])|(\{\{#\d+\}\})/', '', $match[2]);
-					$plainText = trim(htmlToPlainText($content));
+					$plainText = trim(htmlToPlainText(\App\Support\EditorialMarkers::strip($content)));
 					if ($plainText) {
 						$segments[] = ['number' => $number, 'text' => $plainText];
 					}

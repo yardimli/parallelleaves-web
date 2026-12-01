@@ -1,3 +1,4 @@
+import {setupEditorialReviews} from './editorial-reviews.js';
 import {createChapterEditor} from './chapter-editor.js';
 import {setupTopToolbar, setActiveContentWindow, updateToolbarState} from './toolbar.js';
 import {setupPromptEditor, openPromptEditor} from '../prompt-editor.js';
@@ -501,6 +502,7 @@ async function renderManuscript(bookData) {
 	targetContainer.innerHTML = '';
 	sourceContainer.appendChild(sourceFragment);
 	targetContainer.appendChild(targetFragment);
+	setupEditorialReviews(window.routeParams.bookId, chapterEditorViews);
 	
 	sourceContainer.querySelectorAll('a.translation-marker-link').forEach(link => {
 		if (link.textContent.trim() === '') {

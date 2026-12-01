@@ -82,4 +82,43 @@ class ProjectArchiveTest extends TestCase
     {
         $this->postJson('/books/import-project')->assertUnauthorized();
     }
+
+    private function reviewedArchive(array $overrides = []): string {
+        return $this->archive(array_replace([
+            'manifest.json'=>['format'=>'parallel-leaves-project','version'=>2],
+            'chapters.json'=>[['title'=>'I','source_content'=>'<p>[[#1]][[!m-1]]Norsk{{#1}}</p>','target_content'=>'<p>[[#1]][[!m-1]]Türkçe{{#1}}</p>','chapter_order'=>1,'status'=>'draft']],
+            'editorial-reviews.json'=>[['review_key'=>'m-1','chapter_order'=>1,'note'=>'Check unit','source_quote'=>'Norsk','target_quote'=>'Türkçe','origin'=>'human_reference','status'=>'open']],
+        ],$overrides));
+    }
+    public function test_review_archive_validates_anchors_and_keeps_memory_text_clean(): void {
+        $data=(new ProjectArchive)->read($this->reviewedArchive());
+        $this->assertSame('Norsk',$data['blocks'][0]['source_text']);
+        $this->assertSame('Türkçe',$data['blocks'][0]['target_text']);
+        $this->assertStringContainsString('[[!m-1]]',$data['chapters'][0]['target_content']);
+        $this->assertSame('Check unit',$data['reviews'][0]['note']);
+    }
+    public function test_review_without_matching_anchor_is_rejected(): void {
+        $this->expectException(ValidationException::class);
+        (new ProjectArchive)->read($this->reviewedArchive(['editorial-reviews.json'=>[['review_key'=>'missing','chapter_order'=>1,'note'=>'Missing','origin'=>'translation','status'=>'open']]]));
+    }
+    public function test_unknown_marker_is_rejected_instead_of_silently_dropping_reviews(): void {
+        $this->expectException(ValidationException::class);
+        (new ProjectArchive)->read($this->reviewedArchive(['editorial-reviews.json'=>[]]));
+    }
+    public function test_reviews_import_with_remapped_ids_and_missing_migration_fails_before_writes(): void {
+        config(['database.default'=>'sqlite','database.connections.sqlite.database'=>':memory:']); DB::purge('sqlite');
+        DB::statement('CREATE TABLE user_books (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, title TEXT, author TEXT, source_language TEXT, target_language TEXT, status TEXT, codex_content TEXT, codex_status TEXT, style_analysis_content TEXT, style_analysis_status TEXT, style_analysis_percent INTEGER, created_at TEXT, updated_at TEXT)');
+        DB::statement('CREATE TABLE chapters (id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER, title TEXT, source_content TEXT, target_content TEXT, status TEXT, chapter_order INTEGER, created_at TEXT, updated_at TEXT)');
+        DB::statement('CREATE TABLE user_book_blocks (id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER, marker_id INTEGER, source_text TEXT, target_text TEXT, machine_target_text TEXT, is_analyzed INTEGER)');
+        DB::statement('CREATE TABLE user_books_translation_memory (id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER, block_id INTEGER, source_sentence TEXT, original_target_sentence TEXT, edited_target_sentence TEXT)');
+        $service=new ProjectArchive; $data=$service->read($this->reviewedArchive());
+        try { $service->import($data,7); $this->fail('Migration must be required'); } catch (ValidationException $e) { $this->assertStringContainsString('migrate',json_encode($e->errors())); }
+        $this->assertSame(0,DB::table('user_books')->count());
+        $migration=require database_path('migrations/2026_12_01_000001_create_editorial_reviews_table.php'); $migration->up();
+        $book=$service->import($data,7); $review=DB::table('editorial_reviews')->first();
+        $this->assertSame($book->id,$review->book_id);
+        $this->assertSame($book->chapters()->first()->id,$review->chapter_id);
+        $this->assertSame('m-1',$review->review_key);
+        $this->assertSame('open',$review->status);
+    }
 }

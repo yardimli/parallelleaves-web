@@ -275,7 +275,9 @@
 						->orderBy('chapter_order')
 						->get()
 						->toArray();
-					$result = ['success' => true, 'data' => $book];
+					foreach ($book['chapters'] as &$exportChapter) $exportChapter['target_content'] = \App\Support\EditorialMarkers::strip($exportChapter['target_content'] ?? '');
+                    unset($exportChapter);
+                    $result = ['success' => true, 'data' => $book];
 					break;
 				} while (false);
 

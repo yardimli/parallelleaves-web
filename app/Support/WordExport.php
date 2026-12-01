@@ -11,6 +11,7 @@ class WordExport
     {
         // Word's default body size is 12pt. Use explicit points rather than editor CSS variables.
         $points = ['0' => 0, '1.5em' => 18, '2em' => 24, '2.5em' => 30][$indent] ?? 18;
+        $content = EditorialMarkers::strip($content);
         $html = "<html><head><meta charset='utf-8'></head><body>{$content}</body></html>";
         $document = new DOMDocument();
         $previous = libxml_use_internal_errors(true);

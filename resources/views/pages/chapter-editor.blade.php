@@ -6,7 +6,14 @@
 	<title>{{ $tr('editor.translating', 'Parallel Leaves - Chapter Editor') }}</title>
 	<link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.css') }}">
 	<link rel="stylesheet" href="{{ \App\Support\FrontendAsset::url('/dist/styles.css') }}">
-</head>
+<style>
+        .editorial-marker { color: #925b00; background: #fff0b5; border-radius:3px; cursor:pointer; font-size:.8em; }
+        .editorial-review-card { padding:12px 0; border-bottom:1px solid #aaa5; overflow-wrap:anywhere; }
+        .editorial-review-card.is-active { outline:2px solid #bd8700; outline-offset:-2px; }
+        .editorial-location { outline:2px solid #bd8700; }
+        .editorial-workspace { overflow-x:auto; }
+        @media(max-width:800px) { .editorial-workspace > div[id^="js-"] { min-width:320px!important; } #editorial-reviews-column { min-width:240px!important; } }
+    </style></head>
 <body class="h-full bg-base-100 text-base-content overflow-hidden flex flex-col" aria-busy="true">
 <div id="chapter-loading-overlay" class="bg-base-100 text-base-content"
      style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem"
@@ -297,7 +304,7 @@
 		</div>
 	</div>
 	
-	<div class="flex-grow flex min-h-0 relative">
+	<div class="flex-grow flex min-h-0 relative editorial-workspace">
 		<div id="ai-action-spinner-overlay"
 		     class="hidden absolute inset-0 bg-base-100/80 backdrop-blur-sm flex items-center justify-center z-50">
 			<div class="text-center">
@@ -305,12 +312,22 @@
 				<p class="mt-2 text-sm">{{ $tr('editor.waitingAi', 'Waiting for AI response...') }}</p>
 			</div>
 		</div>
-		<div id="js-source-column-container" class="w-1/2 overflow-y-auto border-r border-base-300">
+		<div id="js-source-column-container" class="overflow-y-auto border-r border-base-300" style="flex:0 0 40%;min-width:0">
 			<!-- Source content will be rendered here by JS -->
 		</div>
-		<div id="js-target-column-container" class="w-1/2 overflow-y-auto">
+		<div id="js-target-column-container" class="overflow-y-auto" style="flex:0 0 40%;min-width:0">
 			<!-- Target chapter editors will be rendered here by JS -->
-		</div>
+        </div>
+        <aside id="editorial-reviews-column" aria-label="{{ $tr('editor.editorialReviews.title', 'Editorial reviews') }}" class="overflow-y-auto border-l border-base-300" style="flex:0 0 20%;min-width:0;padding:12px">
+            <h2 class="font-bold">{{ $tr('editor.editorialReviews.title', 'Editorial reviews') }}</h2>
+            <select id="editorial-review-filter" class="select select-bordered select-sm w-full" aria-label="{{ $tr('editor.editorialReviews.filter', 'Review status') }}">
+                <option value="open">{{ $tr('editor.editorialReviews.open', 'Open') }}</option>
+                <option value="all">{{ $tr('editor.editorialReviews.all', 'All') }}</option>
+                <option value="resolved">{{ $tr('editor.editorialReviews.resolved', 'Resolved') }}</option>
+            </select>
+            <p id="editorial-review-status" role="status" class="text-sm"></p>
+            <div id="editorial-review-list"></div>
+        </aside>
 	</div>
 </div>
 

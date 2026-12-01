@@ -12,7 +12,7 @@
 export function htmlToPlainText(html) {
 	if (!html) return '';
 	// 1) Normalize BRs to newlines
-	let s = html.replace(/<br\s*\/?>/gi, '\n');
+	let s = html.replace(/\[\[![A-Za-z0-9][A-Za-z0-9_-]{0,63}\]\]/g, '').replace(/<br\s*\/?>/gi, '\n');
 	// 2) Insert newlines around block-level elements to preserve separation
 	const block = '(?:p|div|section|article|header|footer|nav|aside|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|blockquote|pre|hr)';
 	s = s
@@ -47,7 +47,7 @@ export function processSourceContentForMarkers(htmlString) {
 	const markerRegex = /(\[\[#(\d+)\]\])|(\{\{#(\d+)\}\})/g;
 	
 	// Replace the found markers with anchor tags, now including a data-marker-type.
-	return htmlString.replace(markerRegex, (match, p1, p2, p3, p4) => {
+	return htmlString.replace(/\[\[!([A-Za-z0-9][A-Za-z0-9_-]{0,63})\]\]/g, (match, key) => `<a href="#" class="editorial-marker" data-review-id="${key}">${match}</a>`).replace(markerRegex, (match, p1, p2, p3, p4) => {
 		const number = p2 || p4; // The captured number will be in either the 2nd or 4th capture group.
 		const type = p1 ? 'opening' : 'closing';
 		return `<a href="#" class="translation-marker-link" data-marker-id="${number}" data-marker-type="${type}">${match}</a>`;

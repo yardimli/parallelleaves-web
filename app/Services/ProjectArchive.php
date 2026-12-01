@@ -33,9 +33,19 @@ class ProjectArchive
                 return $data;
             };
             $manifest = $read('manifest.json');
-            if (($manifest['format'] ?? '') !== 'parallel-leaves-project' || ($manifest['version'] ?? null) !== 1) $this->invalid('Unsupported project archive format or version.');
+            if (($manifest['format'] ?? '') !== 'parallel-leaves-project' || !in_array(($manifest['version'] ?? null), [1, 2], true)) $this->invalid('Unsupported project archive format or version.');
             $data = ['book' => $read('book.json'), 'chapters' => $read('chapters.json'), 'blocks' => $read('book-blocks.json'), 'memory' => $read('translation-memory.json')];
+            $data['reviews'] = ($manifest['version'] === 2 || isset($names['editorial-reviews.json'])) ? $read('editorial-reviews.json') : [];
             Validator::make($data, [
+                'reviews'=>'present|array|max:10000',
+                'reviews.*.review_key'=>'required|string|regex:/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/|distinct',
+                'reviews.*.chapter_order'=>'required|integer|min:1',
+                'reviews.*.note'=>'required|string|max:10000',
+                'reviews.*.source_quote'=>'nullable|string|max:50000',
+                'reviews.*.target_quote'=>'nullable|string|max:50000',
+                'reviews.*.origin'=>'required|in:human_reference,translation,project_policy',
+                'reviews.*.status'=>'required|in:open,resolved',
+                'reviews.*.resolution_note'=>'nullable|string|max:10000',
                 'book.title' => 'required|string|max:255', 'book.author' => 'nullable|string|max:255',
                 'book.source_language' => 'required|string|max:100', 'book.target_language' => 'required|string|max:100',
                 'book.codex_content' => 'required|string|max:200000', 'book.style_analysis_content' => 'required|string|max:200000',
@@ -56,17 +66,34 @@ class ProjectArchive
                 if ($chapter['chapter_order'] !== $id || $data['blocks'][$i]['marker_id'] !== $id) $this->invalid('Block and chapter numbering must be contiguous, starting at one.');
                 foreach (['source_content', 'target_content'] as $field) $chapter[$field] = $this->safeHtml($chapter[$field]);
                 // Rebuild block text from the displayed HTML, never trust a second divergent copy.
-                $plain = fn ($html) => trim(preg_replace('/\[\[#\d+\]\]|\{\{#\d+\}\}/', '', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], ["</p>\n", "\n", "\n", "\n"], $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+                $plain = fn ($html) => trim(\App\Support\EditorialMarkers::strip(preg_replace('/\[\[#\d+\]\]|\{\{#\d+\}\}/', '', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], ["</p>\n", "\n", "\n", "\n"], $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8'))));
                 $data['blocks'][$i]['source_text'] = $plain($chapter['source_content']);
                 $data['blocks'][$i]['target_text'] = $plain($chapter['target_content']);
             }
             unset($chapter);
+            $reviewMap = [];
+            foreach ($data['reviews'] as $review) {
+                $order = $review['chapter_order'];
+                $chapter = $data['chapters'][$order - 1] ?? null;
+                if (!$chapter) $this->invalid('Review points to a missing block.');
+                $marker = '[[!' . $review['review_key'] . ']]';
+                if (!str_contains($chapter['source_content'], $marker) || ($chapter['target_content'] !== '' && !str_contains($chapter['target_content'], $marker))) $this->invalid('Review marker is missing from its source or target block.');
+                $reviewMap[$review['review_key']] = $order;
+            }
+            foreach ($data['chapters'] as $chapter) {
+                foreach (['source_content', 'target_content'] as $field) {
+                    foreach (\App\Support\EditorialMarkers::keys($chapter[$field]) as $key) {
+                        if (($reviewMap[$key] ?? null) !== $chapter['chapter_order']) $this->invalid('Unknown review marker or marker in the wrong block.');
+                    }
+                }
+            }
             return $data;
         } finally { $zip->close(); }
     }
 
     public function import(array $data, int $userId): UserBook
     {
+        if (!empty($data['reviews']) && !\Illuminate\Support\Facades\Schema::hasTable('editorial_reviews')) $this->invalid('Run php artisan migrate on the server before importing this project: editorial_reviews is missing.');
         return DB::transaction(function () use ($data, $userId) {
             $meta = $data['book'];
             $book = UserBook::create([
@@ -76,8 +103,15 @@ class ProjectArchive
                 'style_analysis_content' => $meta['style_analysis_content'], 'style_analysis_status' => 'complete',
                 'style_analysis_percent' => 100,
             ]);
+            $chapterIds = [];
             foreach ($data['chapters'] as $chapter) {
-                $book->chapters()->create(array_intersect_key($chapter, array_flip(['title', 'source_content', 'target_content', 'status', 'chapter_order'])));
+                $createdChapter = $book->chapters()->create(array_intersect_key($chapter, array_flip(['title', 'source_content', 'target_content', 'status', 'chapter_order'])));
+                $chapterIds[$chapter['chapter_order']] = $createdChapter->id;
+            }
+            foreach ($data['reviews'] ?? [] as $review) {
+                DB::table('editorial_reviews')->insert(array_intersect_key($review, array_flip(['review_key','note','source_quote','target_quote','origin','status','resolution_note'])) + [
+                    'book_id'=>$book->id, 'chapter_id'=>$chapterIds[$review['chapter_order']], 'created_at'=>now(), 'updated_at'=>now(),
+                ]);
             }
             foreach ($data['blocks'] as $block) {
                 DB::table('user_book_blocks')->insert([

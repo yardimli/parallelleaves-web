@@ -29,7 +29,7 @@ export async function exportBook(bookId) {
 		book.chapters.forEach(chapter => {
 			const content = chapter.target_content || '<p><em>(No content)</em></p>';
 			// Clean markers from the final output.
-			const cleanedContent = content.replace(/(\[\[#\d+\]\])|(\{\{#\d+\}\})/g, '');
+			const cleanedContent = content.replace(/\[\[![A-Za-z0-9][A-Za-z0-9_-]{0,63}\]\]/g, '').replace(/(\[\[#\d+\]\])|(\{\{#\d+\}\})/g, '');
 			htmlContent += cleanedContent;
 		});
 		htmlContent += '</div>';

@@ -38,6 +38,9 @@ class BookArchiveController extends Controller
                     $zip->addFromString($name . '.json', $json(DB::table($table)->where('book_id', $book->id)->orderBy('id')->get()));
                 }
 
+                if (\Illuminate\Support\Facades\Schema::hasTable('editorial_reviews')) {
+                    $zip->addFromString('editorial-reviews.json', $json(DB::table('editorial_reviews')->where('book_id', $book->id)->orderBy('id')->get()));
+                }
                 $root = realpath(storage_path('app/public/userData/images'));
                 $covers = [];
                 foreach ($book->images()->where('user_id', $book->user_id)->get() as $image) {

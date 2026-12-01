@@ -140,5 +140,21 @@
       "error": "Hata: {message}",
       "cancelled": "İptal edildi."
     }
+  },
+  "editorialReviews": {
+    "title": "Editör notları",
+    "filter": "İnceleme durumu",
+    "open": "Açık",
+    "all": "Tümü",
+    "resolved": "Çözüldü",
+    "locate": "Pasaja git",
+    "originalQuotes": "Özgün alıntılar",
+    "resolutionNote": "Karar notu (isteğe bağlı)",
+    "resolve": "Çözüldü olarak işaretle",
+    "reopen": "Yeniden aç",
+    "empty": "Bu görünümde not yok.",
+    "loading": "Notlar yükleniyor…",
+    "loadError": "Notlar yüklenemedi.",
+    "missingAnchor": "Bir veya iki metinde bağlantı işareti eksik. Özgün alıntıları kontrol edin; konum tahmin edilmedi."
   }
 }

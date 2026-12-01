@@ -140,5 +140,21 @@
       "error": "Feil: {message}",
       "cancelled": "Avbrutt."
     }
+  },
+  "editorialReviews": {
+    "title": "Redaksjonelle merknader",
+    "filter": "Status",
+    "open": "Åpne",
+    "all": "Alle",
+    "resolved": "Løst",
+    "locate": "Gå til teksten",
+    "originalQuotes": "Opprinnelige sitater",
+    "resolutionNote": "Beslutning (valgfritt)",
+    "resolve": "Løs",
+    "reopen": "Åpne igjen",
+    "empty": "Ingen merknader i denne visningen.",
+    "loading": "Laster merknader…",
+    "loadError": "Kunne ikke laste merknader.",
+    "missingAnchor": "Et anker mangler i en eller begge tekster. Se de opprinnelige sitatene."
   }
 }
