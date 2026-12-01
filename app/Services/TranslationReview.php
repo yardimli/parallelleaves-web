@@ -7,10 +7,11 @@ use App\Support\EditorialMarkers;
 
 class TranslationReview {
     public function models(): array {
-        return Cache::remember('translation-review-models-v1', 600, function () {
+        return Cache::remember('translation-review-models-v2', 600, function () {
             $data = Http::timeout(15)->get('https://openrouter.ai/api/v1/models')->throw()->json('data');
             return array_values(array_map(fn($m)=>['id'=>$m['id'],'name'=>$m['name'] ?? $m['id']], array_filter($data ?? [], fn($m)=>
                 str_starts_with($m['id'] ?? '', 'openai/') && preg_match('/\b(terra|sol|astra)\b/i', ($m['id'] ?? '').' '.($m['name'] ?? ''))
+                && !preg_match('/\b(batch|pro)\b/i', ($m['id'] ?? '').' '.($m['name'] ?? ''))
             )));
         });
     }

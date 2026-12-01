@@ -21,7 +21,7 @@ class AiTranslationReviewTest extends TestCase {
     }
     private function fake(?array $findings=null): void {
         Http::swap(new \Illuminate\Http\Client\Factory()); Http::preventStrayRequests(); Http::fake([
-            '*/models'=>Http::response(['data'=>[['id'=>'openai/gpt-6-sol','name'=>'Sol'],['id'=>'openai/gpt-6-terra','name'=>'Terra'],['id'=>'openai/gpt-6-astra','name'=>'Astra'],['id'=>'other/sol','name'=>'Sol'],['id'=>'openai/other','name'=>'Other']]]),
+            '*/models'=>Http::response(['data'=>[['id'=>'openai/gpt-6-sol','name'=>'Sol'],['id'=>'openai/gpt-6-terra','name'=>'Terra'],['id'=>'openai/gpt-6-astra','name'=>'Astra'],['id'=>'openai/gpt-6-sol-pro','name'=>'Sol Pro'],['id'=>'openai/gpt-6-astra-batch','name'=>'Astra Batch'],['id'=>'openai/gpt-6-terra-special','name'=>'Terra PRO'],['id'=>'openai/gpt-6-sol-special','name'=>'Sol BATCH'],['id'=>'other/sol','name'=>'Sol'],['id'=>'openai/other','name'=>'Other']]]),
             '*/chat/completions'=>Http::response(['choices'=>[['message'=>['content'=>json_encode(['reviews'=>$findings ?? [['note'=>'Yazımı kontrol edin.','source_quote'=>'galt ord','target_quote'=>'yanlış sözcük']]])]]]])
         ]);
     }

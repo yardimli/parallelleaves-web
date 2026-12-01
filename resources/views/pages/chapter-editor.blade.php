@@ -162,7 +162,7 @@
 		        title="{{ $tr('editor.translationMemory.openEditor', 'Translation Memory') }}">
 			<i class="bi bi-book-fill text-lg"></i>
 		</button>
-        <button type="button" id="js-toolbar-review-btn" class="btn btn-ghost btn-sm" title="{{ $tr('editor.aiReview.title', 'Review translation') }}"><i class="bi bi-card-checklist"></i> {{ $tr('editor.aiReview.title', 'Review translation') }}</button>
+        <button type="button" id="js-toolbar-review-btn" class="btn btn-ghost btn-sm btn-square" title="{{ $tr('editor.aiReview.title', 'Review translation') }}" aria-label="{{ $tr('editor.aiReview.title', 'Review translation') }}"><i class="bi bi-card-checklist text-lg" aria-hidden="true"></i></button>
 	</div>
 	<div class="flex-grow"></div>
 	<button id="typography-settings-btn" class="btn btn-ghost btn-circle" title="{{ $tr('common.typography', '') }}">
