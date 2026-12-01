@@ -9,6 +9,16 @@
 </head>
 <body class="h-full bg-base-100 text-base-content overflow-hidden flex flex-col">
 <!-- Header -->
+<form method="POST" action="{{ route('books.import-project') }}" enctype="multipart/form-data" class="flex-shrink-0 p-4 border-b border-base-300 flex flex-wrap items-center gap-3">
+	@csrf
+	<label for="project-archive" class="font-semibold">{{ $tr('import.projectArchive', 'Import translation project ZIP') }}</label>
+	<input id="project-archive" name="archive" type="file" accept=".zip,application/zip" required class="file-input file-input-bordered file-input-sm">
+	<button type="submit" class="btn btn-neutral btn-sm">{{ $tr('import.importProject', 'Import as new book') }}</button>
+	<span class="text-sm">{{ $tr('import.projectArchiveHelp', 'Includes parallel blocks, Codex, style guidance and reference memory. Creates a new draft book.') }}</span>
+	@if ($errors->any())
+		<p role="alert" class="text-error">{{ $errors->first() }}</p>
+	@endif
+</form>
 <div class="flex-shrink-0 p-4 border-b border-base-300 space-y-4">
 	<div class="flex justify-between items-center">
 		<h1 class="text-2xl font-bold">{{ $tr('import.title', 'Import Document for Translation') }}</h1>

@@ -47,6 +47,7 @@
 		Route::get('/codex/{bookId?}', [PageController::class, 'codexEditor']);
 		Route::get('/editor-iframe', [PageController::class, 'editorIframe']);
 		Route::get('/import-document', [PageController::class, 'importDocument']);
+		Route::post('/books/import-project', [\App\Http\Controllers\ProjectArchiveController::class, 'store'])->middleware('throttle:10,1')->name('books.import-project');
 		Route::get('/api-logs', [PageController::class, 'apiLogs']);
 		Route::get('/translation-memory/{bookId?}', [PageController::class, 'translationMemory']);
 		Route::get('/admin', [AdminController::class, 'index']);
