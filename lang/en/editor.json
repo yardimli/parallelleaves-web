@@ -228,6 +228,9 @@
     "empty": "No reviews in this view.",
     "loading": "Loading reviews…",
     "loadError": "Unable to load reviews.",
-    "missingAnchor": "An anchor is missing in one or both texts. Check the original quotations; no location was guessed."
+    "missingAnchor": "An anchor is missing in one or both texts. Check the original quotations; no location was guessed.",
+    "completeDelete": "Done — delete review",
+    "confirmDelete": "Permanently delete this review and its markers from both texts? The manuscript wording will be kept. This cannot be undone.",
+    "deleteError": "Unable to delete the review."
   }
 }

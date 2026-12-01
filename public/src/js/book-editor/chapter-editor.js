@@ -37,20 +37,53 @@ const nodes = basicSchema.spec.nodes.update('blockquote', {
 	},
 });
 
-// Plain-text anchors survive ordinary save/reload and are stripped only from reader exports.
-const editorialPlugin = new Plugin({state:{init:()=>null, apply:(tr,value)=>tr.getMeta('editorial-location') !== undefined ? tr.getMeta('editorial-location') : value}, props: {decorations(state) {
-    const marks = [];
+// Remember deleted keys in editor state so undo/paste cannot resurrect a removed review.
+function stripDeletedReviewMarkers(state, keys) {
+    const ranges = [];
     state.doc.descendants((node, pos) => {
-        const active = editorialPlugin.getState(state);
-        if (active && node.isTextblock && node.textContent.includes(`[[!${active}]]`)) marks.push(Decoration.node(pos,pos+node.nodeSize,{class:'editorial-location'}));
-        if (!node.isText) return;
-        for (const match of node.text.matchAll(/\[\[!([A-Za-z0-9][A-Za-z0-9_-]{0,63})\]\]/g)) {
-            marks.push(Decoration.inline(pos + match.index, pos + match.index + match[0].length,
-                {class:'editorial-marker', 'data-review-id':match[1], role:'button', tabindex:'0'}));
+        if (!node.isTextblock) return;
+        const text = node.textBetween(0, node.content.size, '', '\ufffc');
+        for (const match of text.matchAll(/\[\[!([A-Za-z0-9][A-Za-z0-9_-]{0,63})\]\]/g)) {
+            if (keys.has(match[1])) ranges.push([pos + 1 + match.index, pos + 1 + match.index + match[0].length]);
         }
+        return false;
     });
-    return DecorationSet.create(state.doc, marks);
-}}});
+    const tr = state.tr;
+    for (const [from, to] of ranges.reverse()) tr.delete(from, to);
+    return tr;
+}
+export function removeEditorialReview(view, key) {
+    view.dispatch(stripDeletedReviewMarkers(view.state, new Set([key]))
+        .setMeta('editorial-remove', key).setMeta('addToHistory', false));
+}
+const editorialPlugin = new Plugin({
+    state: {
+        init: () => ({active:null, removed:new Set()}),
+        apply(tr, value) {
+            const key = tr.getMeta('editorial-remove');
+            const removed = key ? new Set([...value.removed, key]) : value.removed;
+            let active = tr.getMeta('editorial-location') !== undefined ? tr.getMeta('editorial-location') : value.active;
+            if (removed.has(active)) active = null;
+            return {active, removed};
+        }
+    },
+    appendTransaction(transactions, oldState, state) {
+        const tr = stripDeletedReviewMarkers(state, editorialPlugin.getState(state).removed);
+        return tr.docChanged ? tr.setMeta('addToHistory', false) : null;
+    },
+    props: {decorations(state) {
+        const marks = [], {active} = editorialPlugin.getState(state);
+        state.doc.descendants((node, pos) => {
+            if (active && node.isTextblock && node.textContent.includes(`[[!${active}]]`)) marks.push(Decoration.node(pos,pos+node.nodeSize,{class:'editorial-location'}));
+            if (!node.isText) return;
+            for (const match of node.text.matchAll(/\[\[!([A-Za-z0-9][A-Za-z0-9_-]{0,63})\]\]/g)) {
+                marks.push(Decoration.inline(pos + match.index, pos + match.index + match[0].length,
+                    {class:'editorial-marker', 'data-review-id':match[1], role:'button', tabindex:'0'}));
+            }
+        });
+        return DecorationSet.create(state.doc, marks);
+    }}
+});
 
 const schema = new Schema({
 	nodes: addListNodes(nodes, 'paragraph+', 'block'),
@@ -417,10 +450,11 @@ export function createChapterEditor(mount, emit) {
 			}),
 
 			dispatchTransaction(transaction) {
+				const previousDoc = this.state.doc;
 				const newState = this.state.apply(transaction);
 				this.updateState(newState);
 
-				if (isEditable && transaction.docChanged) {
+				if (isEditable && !previousDoc.eq(newState.doc)) {
 					// This block handles auto-saving
 					const serializer = DOMSerializer.fromSchema(this.state.schema);
 					const fragment = serializer.serializeFragment(this.state.doc.content);

@@ -155,6 +155,9 @@
     "empty": "Bu görünümde not yok.",
     "loading": "Notlar yükleniyor…",
     "loadError": "Notlar yüklenemedi.",
-    "missingAnchor": "Bir veya iki metinde bağlantı işareti eksik. Özgün alıntıları kontrol edin; konum tahmin edilmedi."
+    "missingAnchor": "Bir veya iki metinde bağlantı işareti eksik. Özgün alıntıları kontrol edin; konum tahmin edilmedi.",
+    "completeDelete": "Tamamlandı — notu sil",
+    "confirmDelete": "Bu inceleme notu ve iki metindeki işaretleri kalıcı olarak silinsin mi? Metnin kendisi korunacak. Bu işlem geri alınamaz.",
+    "deleteError": "İnceleme notu silinemedi."
   }
 }

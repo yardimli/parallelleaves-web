@@ -14,6 +14,27 @@ class EditorialReviewsController extends Controller {
         $this->owned($request, $bookId);
         return response()->json(['reviews'=>DB::table('editorial_reviews')->where('book_id', $bookId)->orderBy('id')->get()]);
     }
+    public function destroy(Request $request, int $bookId, string $key) {
+        $this->owned($request, $bookId);
+        $request->validate(['confirmed'=>'required|accepted']);
+        DB::transaction(function () use ($bookId, $key) {
+            // Serialize against chapter saves so an in-flight autosave cannot restore anchors.
+            DB::table('user_books')->where('id', $bookId)->lockForUpdate()->first();
+            $review = DB::table('editorial_reviews')->where('book_id', $bookId)->where('review_key', $key)->lockForUpdate()->first();
+            abort_unless($review, 404);
+            $marker = '[[!' . $review->review_key . ']]';
+            // Also remove copied/moved occurrences elsewhere in this book.
+            foreach (DB::table('chapters')->where('book_id', $bookId)->lockForUpdate()->get() as $chapter) {
+                $changes = [];
+                foreach (['source_content','target_content'] as $field) {
+                    if (str_contains($chapter->$field ?? '', $marker)) $changes[$field] = str_replace($marker, '', $chapter->$field);
+                }
+                if ($changes) DB::table('chapters')->where('id', $chapter->id)->update($changes + ['updated_at'=>now()]);
+            }
+            DB::table('editorial_reviews')->where('id', $review->id)->delete();
+        });
+        return response()->json(['deleted'=>true, 'review_key'=>$key]);
+    }
     public function update(Request $request, int $bookId, string $key) {
         $this->owned($request, $bookId);
         $data=$request->validate(['status'=>'required|in:open,resolved','resolution_note'=>'nullable|string|max:10000']);

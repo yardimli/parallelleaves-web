@@ -92,14 +92,17 @@
 						throw new Exception('Chapter not found.');
 					}
 
-					// MODIFIED: Refactored database query to Eloquent update [1]
-					$chapter->update([
-						$data['field'] => $data['value']
-					]);
-					if (in_array($data['field'], ['source_content', 'target_content'], true)) {
-						$chapter->refresh();
-						$this->syncTranslationMemoryBlocks($chapter);
-					}
+                    \Illuminate\Support\Facades\DB::transaction(function () use ($chapter, $data) {
+                        \Illuminate\Support\Facades\DB::table('user_books')->where('id', $chapter->book_id)->lockForUpdate()->first();
+                        $value = $data['value'];
+                        $isText = in_array($data['field'], ['source_content', 'target_content'], true);
+                        if ($isText && is_string($value)) $value = \App\Support\EditorialMarkers::retainExisting($value, $chapter->book_id);
+                        $chapter->update([$data['field'] => $value]);
+                        if ($isText) {
+                            $chapter->refresh();
+                            $this->syncTranslationMemoryBlocks($chapter);
+                        }
+                    });
 					$result = ['success' => true];
 					break;
 				} while (false);

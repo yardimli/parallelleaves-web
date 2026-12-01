@@ -1,3 +1,4 @@
+import {removeEditorialReview} from './chapter-editor.js';
 import {t} from '../i18n.js';
 let dispose = () => {};
 const label = key => t(`editor.editorialReviews.${key}`);
@@ -53,28 +54,42 @@ export function setupEditorialReviews(bookId, editorViews) {
             if (review.source_quote) details.append(element('p', review.source_quote, 'text-sm whitespace-pre-wrap'));
             if (review.target_quote) details.append(element('p', review.target_quote, 'text-sm whitespace-pre-wrap'));
             card.append(details);
-            const note = element('textarea', null, 'textarea textarea-bordered w-full text-sm');
-            note.value = review.resolution_note || ''; note.placeholder = label('resolutionNote');
-            note.setAttribute('aria-label', label('resolutionNote'));
-            const save = element('button', label(review.status === 'resolved' ? 'reopen' : 'resolve'), 'btn btn-sm mt-2');
+            const save = element('button', label('completeDelete'), 'btn btn-sm mt-2');
             save.type = 'button';
             save.addEventListener('click', async () => {
+                if (!window.confirm(label('confirmDelete'))) return;
                 save.disabled = true;
                 try {
                     const response = await fetch(`${endpoint}/${encodeURIComponent(review.review_key)}`, {
-                        method:'PATCH', signal:controller.signal,
+                        method:'DELETE', signal:controller.signal,
                         headers:{'Content-Type':'application/json', Accept:'application/json'},
-                        body:JSON.stringify({status:review.status === 'open' ? 'resolved' : 'open', resolution_note:note.value})
+                        body:JSON.stringify({confirmed:true})
                     });
                     const data = await response.json();
-                    if (!response.ok) throw new Error(data.message || label('loadError'));
-                    Object.assign(review, data.review); render();
+                    if (!response.ok) throw new Error(data.message || label('deleteError'));
+                    // Update existing editor documents, preserving unsaved prose and selection.
+                    for (const info of editorViews.values()) {
+                        if (info.editor?.view) removeEditorialReview(info.editor.view, review.review_key);
+                    }
+                    const source = document.getElementById('js-source-column-container');
+                    const marker = `[[!${review.review_key}]]`;
+                    // Text-node edits also cover source paragraphs currently being edited.
+                    const walker = document.createTreeWalker(source, NodeFilter.SHOW_TEXT);
+                    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+                    for (const node of nodes) if (node.data.includes(marker)) node.data = node.data.split(marker).join('');
+                    source.querySelectorAll(`[data-review-id="${CSS.escape(review.review_key)}"]`).forEach(node => node.remove());
+                    if (activeKey === review.review_key) {
+                        activeKey = null;
+                        source.querySelectorAll('.editorial-location').forEach(node => node.classList.remove('editorial-location'));
+                    }
+                    reviews = reviews.filter(r => r.review_key !== review.review_key);
+                    render();
                 } catch (error) {
                     if (error.name !== 'AbortError') status.textContent = error.message;
                     save.disabled = false;
                 }
             });
-            card.append(note, save); list.append(card);
+            card.append(save); list.append(card);
         }
     }
     filter.addEventListener('change', render, {signal:controller.signal});

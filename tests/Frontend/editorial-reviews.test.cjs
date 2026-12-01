@@ -6,16 +6,22 @@ const {buildSync} = require('esbuild');
 const {chromium} = require('playwright');
 const root = path.join(__dirname,'../..');
 
-test('review anchors persist through editing, sync both texts, resolve/reopen and omit reader markers', async () => {
+test('review anchors persist through editing, sync both texts, confirm deletion, preserve edits and prevent marker resurrection', async () => {
     const browser=await chromium.launch({channel:'chrome',headless:true});
     try {
         const page=await browser.newPage({viewport:{width:1500,height:900}});
         const reviews=[{review_key:'m-1',chapter_id:11,note:'Check historical currency',source_quote:'Daler',target_quote:'Akçe',status:'open',resolution_note:null}];
+        let failDelete = false, deletes = 0;
         await page.route('http://editor.test/**',async route=>{
             const request=route.request();
             if(request.url().includes('/editorial-reviews')) {
-                if(request.method()==='PATCH') Object.assign(reviews[0],request.postDataJSON());
-                await route.fulfill({contentType:'application/json',body:JSON.stringify(request.method()==='PATCH'?{review:reviews[0]}:{reviews})});
+                if(request.method()==='DELETE') {
+                    deletes++;
+                    assert.equal(request.postDataJSON().confirmed,true);
+                    if(failDelete) { await route.fulfill({status:500,contentType:'application/json',body:JSON.stringify({message:'Delete failed'})}); return; }
+                    reviews.splice(0,reviews.length);
+                }
+                await route.fulfill({contentType:'application/json',body:JSON.stringify(request.method()==='DELETE'?{deleted:true,review_key:'m-1'}:{reviews})});
             } else await route.fulfill({contentType:'text/html',body:'<html><body></body></html>'});
         });
         await page.goto('http://editor.test/');
@@ -49,17 +55,35 @@ test('review anchors persist through editing, sync both texts, resolve/reopen an
         });
         assert.match(saved,/\[\[!m-1\]\]/);
         assert.doesNotMatch(await page.evaluate(html=>ReviewTest.htmlToPlainText(html),saved),/\[\[!/);
-        await page.locator('.editorial-review-card textarea').fill('Use akçe throughout');
+        // Cancelling leaves the review, both markers and the server untouched.
+        page.once('dialog',dialog=>dialog.dismiss());
+        await page.locator('.editorial-review-card button').last().click();
+        assert.equal(deletes,0);
+        assert.equal(await page.locator('[data-review-id="m-1"]').count(),2);
+        // Failure also leaves content intact and permits retry.
+        failDelete=true;
+        page.once('dialog',dialog=>dialog.accept());
+        await page.locator('.editorial-review-card button').last().click();
+        await page.waitForFunction(()=>document.getElementById('editorial-review-status').textContent==='Delete failed');
+        assert.equal(await page.locator('[data-review-id="m-1"]').count(),2);
+        failDelete=false;
+        page.once('dialog',async dialog=>{ assert.match(dialog.message(),/permanently delete/i); await dialog.accept(); });
         await page.locator('.editorial-review-card button').last().click();
         await page.waitForFunction(()=>document.querySelectorAll('.editorial-review-card').length===0);
-        assert.equal(reviews[0].status,'resolved'); assert.equal(reviews[0].resolution_note,'Use akçe throughout');
+        assert.equal(reviews.length,0);
+        assert.equal(await page.locator('[data-review-id="m-1"]').count(),0);
+        assert.match(await page.locator('#js-target-column-container').innerText(),/Akçe edited/);
+        assert.equal(await page.locator('.editorial-location').count(),0);
+        // Pasting an old marker (also how undo may resurrect one) strips it again.
+        await page.evaluate(()=>editor.view.dispatch(editor.view.state.tr.insertText('[[!m-1]]')));
+        assert.doesNotMatch(await page.evaluate(()=>editor.view.state.doc.textContent),/\[\[!/);
+        const after=await page.evaluate(()=>window.saved.filter(e=>e.type==='contentChanged').at(-1).payload.value);
+        assert.doesNotMatch(after,/\[\[!/);
         await page.locator('#editorial-review-filter').selectOption('all');
-        await page.locator('.editorial-review-card button').last().click();
-        await page.waitForFunction(()=>document.querySelector('.editorial-review-card textarea')?.value==='Use akçe throughout');
-        assert.equal(reviews[0].status,'open');
+        assert.equal(await page.locator('.editorial-review-card').count(),0);
         await page.evaluate(()=>ReviewTest.setupEditorialReviews(10,views));
-        await page.locator('[data-review-key="m-1"]').waitFor();
-        assert.equal(await page.locator('.editorial-review-card').count(),1);
+        await page.waitForFunction(()=>document.getElementById('editorial-review-status').textContent==='0 / 0');
+        assert.equal(await page.locator('.editorial-review-card').count(),0);
         if(process.env.REVIEW_SCREENSHOT) await page.screenshot({path:process.env.REVIEW_SCREENSHOT});
     } finally { await browser.close(); }
 });
