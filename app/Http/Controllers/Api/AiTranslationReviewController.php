@@ -7,9 +7,23 @@ use App\Services\TranslationReview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
+use App\Support\EditorialMarkers;
 
 class AiTranslationReviewController extends Controller {
+    // Called while holding the book row lock, so concurrent reviews cannot reuse a number.
+    private function highestReviewNumber(int $bookId): int {
+        $highest = 0;
+        $inspect = function (string $key) use (&$highest) {
+            if (preg_match('/^r-([0-9]+)$/', $key, $match)) $highest = max($highest, (int)$match[1]);
+        };
+        foreach (DB::table('editorial_reviews')->where('book_id', $bookId)->pluck('review_key') as $key) $inspect($key);
+        foreach (DB::table('chapters')->where('book_id', $bookId)->get(['source_content', 'target_content']) as $chapter) {
+            foreach (['source_content', 'target_content'] as $field) {
+                foreach (EditorialMarkers::keys($chapter->$field ?? '') as $key) $inspect($key);
+            }
+        }
+        return $highest;
+    }
     public function models(TranslationReview $service) { return response()->json(['models'=>$service->models()]); }
     public function run(Request $request, int $bookId, TranslationReview $service) {
         $book=UserBook::where('user_id',$request->user()->id)->findOrFail($bookId);
@@ -28,9 +42,11 @@ class AiTranslationReviewController extends Controller {
             $current=DB::table('chapters')->where('id',$chapter->id)->lockForUpdate()->first();
             abort_unless($current && $current->source_content === $chapter->source_content && $current->target_content === $chapter->target_content,409,'The text changed during review. No findings were applied; retry with the latest text.');
             $html=$current->target_content; $created=[];
+            $reviewNumber = $findings ? $this->highestReviewNumber($bookId) : 0;
             foreach ($findings as $finding) {
                 if (DB::table('editorial_reviews')->where('book_id',$bookId)->where('chapter_id',$chapter->id)->where('note',$finding['note'])->where('target_quote',$finding['target_quote'])->exists()) continue;
-                $key='ai-'.Str::uuid();
+                abort_if($reviewNumber >= PHP_INT_MAX, 409, 'The review number exceeds the supported range.');
+                $key='r-'.str_pad((string)++$reviewNumber, 4, '0', STR_PAD_LEFT);
                 $html=$service->anchor($html,$data['block'],$finding['target_quote'],$key);
                 $row=['book_id'=>$bookId,'chapter_id'=>$chapter->id,'review_key'=>$key,'note'=>$finding['note'],'source_quote'=>$finding['source_quote'],'target_quote'=>$finding['target_quote'],'origin'=>'ai_review','status'=>'open','created_at'=>now(),'updated_at'=>now()];
                 DB::table('editorial_reviews')->insert($row); $created[]=$row;

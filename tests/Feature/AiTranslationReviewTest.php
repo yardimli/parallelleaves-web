@@ -32,6 +32,7 @@ class AiTranslationReviewTest extends TestCase {
         $this->getJson('/api/translation-review/models')->assertOk()->assertJsonCount(3,'models');
         $result=$this->postJson('/api/books/10/translation-review',$this->payload())->assertOk()->assertJsonCount(1,'reviews');
         $key=$result->json('reviews.0.review_key');$html=$result->json('target_content');
+        $this->assertSame('r-0001', $key);
         $this->assertStringContainsString('Bir [[!'.$key.']]<em>yanlış</em>',$html);
         $this->assertSame($this->html,str_replace('[[!'.$key.']]','',$html));
         $this->assertSame($html,DB::table('chapters')->where('id',11)->value('target_content'));
@@ -60,5 +61,24 @@ class AiTranslationReviewTest extends TestCase {
         Http::swap(new \Illuminate\Http\Client\Factory()); Http::preventStrayRequests(); Http::fake(['*/chat/completions'=>function(){DB::table('chapters')->where('id',11)->update(['target_content'=>'New human edit']);return Http::response(['choices'=>[['message'=>['content'=>'{"reviews":[]}']]]]);}]);
         $this->postJson('/api/books/10/translation-review',$this->payload())->assertStatus(409);
         $this->assertSame('New human edit',DB::table('chapters')->where('id',11)->value('target_content'));
+    }
+    public function test_review_numbers_follow_the_highest_book_marker_and_stored_review(): void {
+        $this->owner();
+        DB::table('chapters')->insert([
+            ['id'=>12,'book_id'=>10,'source_content'=>'<p>[[!r-0041]]Original</p>','target_content'=>'<p>[[!r-0042]]Çeviri</p>'],
+            ['id'=>13,'book_id'=>20,'source_content'=>'<p>[[!r-9999]]Other book</p>','target_content'=>'']
+        ]);
+        foreach (['r-0040','ai-43421e23-49a3-45c0-8558-32cc766c8bd4'] as $key) {
+            DB::table('editorial_reviews')->insert(['book_id'=>10,'chapter_id'=>12,'review_key'=>$key,'note'=>'Existing note','status'=>'open']);
+        }
+        $finding=['note'=>'First new note','source_quote'=>'galt ord','target_quote'=>'yanlış sözcük'];
+        $this->fake([$finding,array_replace($finding,['note'=>'Second new note'])]);
+        $this->postJson('/api/books/10/translation-review',$this->payload())->assertOk()
+            ->assertJsonPath('reviews.0.review_key','r-0043')->assertJsonPath('reviews.1.review_key','r-0044');
+        $this->assertTrue(DB::table('editorial_reviews')->where('review_key','ai-43421e23-49a3-45c0-8558-32cc766c8bd4')->exists());
+        // A review without a current text anchor still reserves its number; numbering grows past four digits.
+        DB::table('editorial_reviews')->insert(['book_id'=>10,'chapter_id'=>12,'review_key'=>'r-9999','note'=>'Unanchored existing note','status'=>'open']);
+        $this->fake([array_replace($finding,['note'=>'Third new note'])]);
+        $this->postJson('/api/books/10/translation-review',$this->payload())->assertOk()->assertJsonPath('reviews.0.review_key','r-10000');
     }
 }
