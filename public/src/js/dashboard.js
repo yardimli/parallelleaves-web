@@ -505,10 +505,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 			const updatedDateEl = bookCard.querySelector('.js-updated-date');
 			
 			let progress = 0;
-			if (book.source_word_count > 0) {
-				progress = Math.round((book.target_word_count / book.source_word_count) * 100);
-			} else if (book.target_word_count > 0) {
-				progress = 100;
+			if (book.source_block_count > 0) {
+				progress = Math.round((book.translated_block_count / book.source_block_count) * 100);
 			}
 			progress = Math.min(100, Math.max(0, progress));
 			

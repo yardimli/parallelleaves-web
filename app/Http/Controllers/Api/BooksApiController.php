@@ -73,6 +73,13 @@
 							fn($c) => countWordsInHtml($c['target_content'] ?? ''),
 							$chapters
 						));
+                        $book['source_block_count'] = 0;
+                        $book['translated_block_count'] = 0;
+                        foreach ($chapters as $chapter) {
+                            $counts = \App\Support\TranslationProgress::counts($chapter['source_content'] ?? '', $chapter['target_content'] ?? '');
+                            $book['source_block_count'] += $counts['source'];
+                            $book['translated_block_count'] += $counts['translated'];
+                        }
 						if ($book['cover_path']) {
 							$book['cover_path'] = '/storage/userData/images/' . $book['cover_path'];
 						}

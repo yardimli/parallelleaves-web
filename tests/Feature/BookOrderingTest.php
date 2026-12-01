@@ -39,4 +39,15 @@ class BookOrderingTest extends TestCase {
         $this->assertSame([3,2,1],UserBook::where('user_id',7)->dashboardOrder()->pluck('id')->all());
         $this->postJson('/api/books/reorder',['book_ids'=>[1,2,3]])->assertStatus(409);
     }
+    public function test_dashboard_counts_source_blocks_across_chapters(): void {
+        $this->owner();
+        DB::table('chapters')->insert([
+            ['id'=>1,'book_id'=>3,'source_content'=>'[[#1]]One two three{{#1}}[[#2]]Four{{#2}}','target_content'=>'[[#1]]Bir{{#1}}','chapter_order'=>1],
+            ['id'=>2,'book_id'=>3,'source_content'=>'[[#1]]Five{{#1}}','target_content'=>'[[#1]]Bes{{#1}}','chapter_order'=>2],
+        ]);
+        $this->postJson('/api/books/with-covers')->assertOk()
+            ->assertJsonPath('data.0.id',3)
+            ->assertJsonPath('data.0.source_block_count',3)
+            ->assertJsonPath('data.0.translated_block_count',2);
+    }
 }
