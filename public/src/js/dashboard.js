@@ -1,3 +1,4 @@
+import {setupBookOrdering} from './book-ordering.js';
 import {initI18n, t, applyTranslationsTo, setLanguage, appLanguages} from './i18n.js';
 import {exportBook} from './exporter.js';
 
@@ -87,6 +88,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 	let booksData = Array.isArray(window.dashboardBooks) ? window.dashboardBooks : [];
 	let stagedCover = null;
 	let coverRefreshTimer = null;
+    const bookOrdering = setupBookOrdering(bookList, {
+        label: key => t(`dashboard.ordering.${key}`),
+        onOrder: ids => {
+            const byId = new Map(booksData.map(book => [String(book.id), book]));
+            booksData = ids.map(id => byId.get(String(id))).filter(Boolean);
+        },
+        onError: message => window.showAlert(message)
+    });
 	
 	async function populateLanguages() {
 		const supportedLanguages = await window.api.getSupportedLanguages();
@@ -319,6 +328,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 	function bindBookCardEvents(bookCard, book) {
 		if (!bookCard || !book) return;
+        bookOrdering.prepare(bookCard);
 		bookCard.querySelectorAll('.js-open-editor').forEach(el => {
 			if (el.dataset.boundOpenEditor) return;
 			el.dataset.boundOpenEditor = 'true';
@@ -358,6 +368,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 	}
 
 	async function refreshBooksWithCovers() {
+        if (bookOrdering.busy) return;
 		if (!booksData.some(book => !book.cover_path)) {
 			if (coverRefreshTimer) {
 				clearInterval(coverRefreshTimer);
@@ -368,6 +379,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 		try {
 			const latestBooks = await window.api.getBooksWithCovers();
+			if (bookOrdering.busy) return;
 			if (!Array.isArray(latestBooks)) return;
 
 			let changed = false;

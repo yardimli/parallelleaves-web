@@ -83,5 +83,11 @@
     "updateNow": "Şimdi Güncelle"
   },
   "resetWarningTitle": "Sıfırla ve Çık?",
-  "resetWarningMessage": "Uygulamadan çıkış yapıp tüm verileri sıfırlamak istediğinizden emin misiniz? Tüm projeleriniz, ayarlarınız ve verileriniz kalıcı olarak silinecektir. Bu işlem geri alınamaz."
+  "resetWarningMessage": "Uygulamadan çıkış yapıp tüm verileri sıfırlamak istediğinizden emin misiniz? Tüm projeleriniz, ayarlarınız ve verileriniz kalıcı olarak silinecektir. Bu işlem geri alınamaz.",
+  "ordering": {
+    "hint": "Sıralamak için kapağı sürükleyin. Alt + Yukarı/Aşağı ile de taşıyabilirsiniz.",
+    "saving": "Kitap sırası kaydediliyor…",
+    "saved": "Kitap sırası kaydedildi.",
+    "error": "Kitap sırası kaydedilemedi."
+  }
 }

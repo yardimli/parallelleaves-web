@@ -77,6 +77,7 @@
 		Route::post('/api/session/spellchecker/set', [SessionApiController::class, 'setSpellCheckerLanguage']);
 		Route::post('/api/logs', [LogsApiController::class, 'index']);
 		Route::post('/api/languages/supported', [LanguagesApiController::class, 'supported']);
+        Route::post('/api/books/reorder', [BooksApiController::class, 'reorder']);
 		Route::post('/api/books/with-covers', [BooksApiController::class, 'withCovers']);
 		Route::post('/api/books/with-translation-memory', [BooksApiController::class, 'withTranslationMemory']);
 		Route::post('/api/books/get', [BooksApiController::class, 'get']);

@@ -28,6 +28,13 @@
 			'style_analysis_chunks_processed',
 		];
 
+        public function scopeDashboardOrder($query) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('user_books', 'sort_order')) {
+                $query->orderByRaw('user_books.sort_order IS NULL ASC')->orderBy('user_books.sort_order');
+            }
+            return $query->orderBy('user_books.updated_at', 'desc')->orderBy('user_books.id', 'desc');
+        }
+
 		public function user()
 		{
 			return $this->belongsTo(User::class);

@@ -83,5 +83,11 @@
     "updateNow": "Oppdater nå"
   },
   "resetWarningTitle": "Tilbakestill og avslutt?",
-  "resetWarningMessage": "Er du sikker på at du vil logge ut og tilbakestille applikasjonen? Alle dine prosjekter, innstillinger og data vil bli slettet permanent. Denne handlingen kan ikke angres."
+  "resetWarningMessage": "Er du sikker på at du vil logge ut og tilbakestille applikasjonen? Alle dine prosjekter, innstillinger og data vil bli slettet permanent. Denne handlingen kan ikke angres.",
+  "ordering": {
+    "hint": "Dra omslaget for å endre rekkefølgen. Alt + opp/ned flytter også boken.",
+    "saving": "Lagrer bokrekkefølgen…",
+    "saved": "Bokrekkefølgen er lagret.",
+    "error": "Kunne ikke lagre bokrekkefølgen."
+  }
 }

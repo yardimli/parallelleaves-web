@@ -87,5 +87,11 @@
   "setApiKey": "Set API Key",
   "setApiKeyTitle": "OpenRouter API Key",
   "setApiKeyLabel": "Enter your OpenRouter API Key:",
-  "apiKeySaved": "API Key saved successfully."
+  "apiKeySaved": "API Key saved successfully.",
+  "ordering": {
+    "hint": "Drag the cover to reorder. Alt + Up/Down also moves the book.",
+    "saving": "Saving book order…",
+    "saved": "Book order saved.",
+    "error": "Could not save book order."
+  }
 }

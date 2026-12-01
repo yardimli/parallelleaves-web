@@ -16,6 +16,23 @@
 
 	class BooksApiController extends Controller
 	{
+        public function reorder(Request $request): JsonResponse {
+            $data = $request->validate(['book_ids'=>'required|array|min:1|max:10000', 'book_ids.*'=>'required|integer|distinct']);
+            abort_unless(\Illuminate\Support\Facades\Schema::hasColumn('user_books', 'sort_order'), 409, 'Run php artisan migrate before ordering books.');
+            $ids = array_map('intval', $data['book_ids']);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($request, $ids) {
+                $owned = \Illuminate\Support\Facades\DB::table('user_books')->where('user_id', $request->user()->id)->orderBy('id')->lockForUpdate()->pluck('id')->map(fn ($id) => (int)$id)->all();
+                $sorted = $ids; sort($sorted);
+                abort_unless($sorted === $owned, 422, 'The book list changed or contains books you do not own. Refresh and try again.');
+                foreach ($ids as $position => $id) {
+                    // Preserve manuscript modification dates, including MySQL ON UPDATE timestamps.
+                    \Illuminate\Support\Facades\DB::table('user_books')->where('id', $id)->where('user_id', $request->user()->id)
+                        ->update(['sort_order'=>$position, 'updated_at'=>\Illuminate\Support\Facades\DB::raw('updated_at')]);
+                }
+            });
+            return response()->json(['success'=>true]);
+        }
+
 		public function withCovers(Request $request): JsonResponse
 		{
 			try {
@@ -37,7 +54,7 @@
 						->leftJoin('images', 'user_books.id', '=', 'images.book_id')
 						->withCount('chapters as chapter_count')
 						->where('user_books.user_id', $userId)
-						->orderBy('user_books.updated_at', 'desc')
+						->dashboardOrder()
 						->get()
 						->toArray();
 

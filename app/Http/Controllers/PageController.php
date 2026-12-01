@@ -55,7 +55,7 @@
 				->leftJoin('images', 'user_books.id', '=', 'images.book_id')
 				->withCount('chapters as chapter_count')
 				->where('user_books.user_id', $userId)
-				->orderBy('user_books.updated_at', 'desc')
+				->dashboardOrder()
 				->get()
 				->map(function (UserBook $book) {
 					$chapters = Chapter::select('source_content', 'target_content')
