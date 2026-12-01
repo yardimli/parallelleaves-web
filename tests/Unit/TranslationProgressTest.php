@@ -28,4 +28,12 @@ class TranslationProgressTest extends TestCase
     {
         $this->assertSame(['source'=>2,'translated'=>1], TranslationProgress::counts('[[#1]]One{{#1}}[[#2]]Two{{#2}}','[[#1]][[#2]]Iki{{#2}}{{#1}}'));
     }
+    public function test_word_difference_only_uses_matching_translated_blocks(): void {
+        $chapters = [['source_content'=>'[[#1]]One two three four{{#1}}[[#2]]'.str_repeat('untranslated ',1000).'{{#2}}','target_content'=>'[[#1]]Bir iki [[!r-0001]]{{#1}}[[#2]]&nbsp;{{#2}}[[#99]]Extra words{{#99}}']];
+        $this->assertSame(-50.0, TranslationProgress::wordDifference($chapters));
+        $chapters[] = ['source_content'=>'[[#1]]One two{{#1}}','target_content'=>'[[#1]]<p>Bir iki</p><p>uc dort</p>{{#1}}'];
+        $this->assertSame(0.0, TranslationProgress::wordDifference($chapters));
+        $this->assertNull(TranslationProgress::wordDifference([['source_content'=>'[[#1]]Original{{#1}}','target_content'=>'']]));
+        $this->assertSame(100.0, TranslationProgress::wordDifference([['source_content'=>'Original','target_content'=>'Bir iki']]));
+    }
 }

@@ -75,7 +75,9 @@
     "targetWords": "Target",
     "chapters": "Chapters",
     "created": "Created:",
-    "updated": "Updated:"
+    "updated": "Updated:",
+    "wordDifference": "Word difference",
+    "wordDifferenceHelp": "Compared with the source of translated blocks only. Negative means fewer words; positive means more."
   },
   "update": {
     "title": "Update Available",

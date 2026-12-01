@@ -73,6 +73,7 @@
 							fn($c) => countWordsInHtml($c['target_content'] ?? ''),
 							$chapters
 						));
+                        $book['word_count_difference'] = \App\Support\TranslationProgress::wordDifference($chapters);
                         $book['source_block_count'] = 0;
                         $book['translated_block_count'] = 0;
                         foreach ($chapters as $chapter) {

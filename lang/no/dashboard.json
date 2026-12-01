@@ -75,7 +75,9 @@
     "targetWords": "Mål",
     "chapters": "Kapitler",
     "created": "Opprettet:",
-    "updated": "Oppdatert:"
+    "updated": "Oppdatert:",
+    "wordDifference": "Ordforskjell",
+    "wordDifferenceHelp": "Sammenlignet med kildeteksten i oversatte blokker. Minus betyr færre ord; pluss betyr flere."
   },
   "update": {
     "title": "Oppdatering tilgjengelig",

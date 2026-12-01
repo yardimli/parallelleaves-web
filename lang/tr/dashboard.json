@@ -75,7 +75,9 @@
     "targetWords": "Hedef",
     "chapters": "Bölümler",
     "created": "Oluşturuldu:",
-    "updated": "Güncellendi:"
+    "updated": "Güncellendi:",
+    "wordDifference": "Kelime farkı",
+    "wordDifferenceHelp": "Yalnızca çevrilmiş blokların kaynak metniyle karşılaştırılır. Eksi daha az, artı daha fazla kelime demektir."
   },
   "update": {
     "title": "Güncelleme Mevcut",

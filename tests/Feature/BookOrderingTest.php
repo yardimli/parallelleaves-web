@@ -48,7 +48,7 @@ class BookOrderingTest extends TestCase {
         $this->postJson('/api/books/with-covers')->assertOk()
             ->assertJsonPath('data.0.id',3)
             ->assertJsonPath('data.0.source_block_count',3)
-            ->assertJsonPath('data.0.translated_block_count',2);
+            ->assertJsonPath('data.0.translated_block_count',2)->assertJsonPath('data.0.word_count_difference',-50);
     }
     public function test_rendered_dashboard_uses_blocks_despite_different_word_counts(): void {
         $this->owner();
@@ -59,6 +59,7 @@ class BookOrderingTest extends TestCase {
             ['id'=>2,'book_id'=>3,'source_content'=>'[[#2]]More source words{{#2}}','target_content'=>'[[#2]]Iki{{#2}}','chapter_order'=>2],
         ]);
         $this->get('/dashboard')->assertOk()
+            ->assertSee('js-word-difference">-98.1%</div>', false)
             ->assertSee('js-progress-percent">100%</span>', false)
             ->assertSee('js-progress-bar" value="100"', false);
         DB::table('chapters')->where('id',2)->update(['target_content'=>'']);

@@ -455,7 +455,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         </div>
                         
                         <!-- Word Counts -->
-                        <div class="grid grid-cols-5 gap-x-4">
+                        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-x-4 gap-y-2">
                             <div>
                                 <div class="font-semibold" data-i18n="dashboard.card.sourceWords">Source</div>
                                 <div class="js-source-words">0 words</div>
@@ -463,6 +463,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                             <div>
                                 <div class="font-semibold" data-i18n="dashboard.card.targetWords">Target</div>
                                 <div class="js-target-words">0 words</div>
+                            </div>
+                            <div data-i18n-title="dashboard.card.wordDifferenceHelp">
+                                <div class="font-semibold" data-i18n="dashboard.card.wordDifference">Word difference</div>
+                                <div class="js-word-difference">—</div>
                             </div>
                             <div>
                                 <div class="font-semibold" data-i18n="dashboard.card.chapters">Chapters</div>
@@ -513,6 +517,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 			if (progressBar) progressBar.value = progress;
 			if (progressPercent) progressPercent.textContent = `${progress}%`;
 			
+            const differenceEl = bookCard.querySelector('.js-word-difference');
+            const difference = book.word_count_difference;
+            if (differenceEl) differenceEl.textContent = difference == null ? '—' : `${difference > 0 ? '+' : ''}${Number(difference).toFixed(1)}%`;
 			const numberFormat = new Intl.NumberFormat();
 			const wordLabel = t('common.words');
 			

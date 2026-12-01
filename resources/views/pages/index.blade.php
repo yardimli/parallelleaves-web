@@ -89,7 +89,8 @@
 	<div id="book-list" class="flex flex-col gap-6">
 		@forelse($books ?? [] as $book)
 			@php
-				$sourceWords = (int) ($book['source_word_count'] ?? 0);
+				$difference = $book['word_count_difference'] ?? null;
+                $sourceWords = (int) ($book['source_word_count'] ?? 0);
 				$targetWords = (int) ($book['target_word_count'] ?? 0);
 				$sourceBlocks = (int) ($book['source_block_count'] ?? 0);
                 $translatedBlocks = (int) ($book['translated_block_count'] ?? 0);
@@ -118,7 +119,7 @@
 							<progress class="progress progress-primary w-full js-progress-bar" value="{{ $progress }}" max="100"></progress>
 						</div>
 						
-						<div class="grid grid-cols-5 gap-x-4">
+						<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-x-4 gap-y-2">
 							<div>
 								<div class="font-semibold">{{ $tr('dashboard.card.sourceWords', 'Source') }}</div>
 								<div class="js-source-words">{{ number_format($sourceWords) }} <span>{{ $tr('common.words', 'words') }}</span></div>
@@ -127,6 +128,11 @@
 								<div class="font-semibold">{{ $tr('dashboard.card.targetWords', 'Target') }}</div>
 								<div class="js-target-words">{{ number_format($targetWords) }} <span>{{ $tr('common.words', 'words') }}</span></div>
 							</div>
+                            <div title="{{ $tr('dashboard.card.wordDifferenceHelp', 'Compared with the source of translated blocks only. Negative means fewer words; positive means more.') }}">
+                                <div class="font-semibold">{{ $tr('dashboard.card.wordDifference', 'Word difference') }}</div>
+
+                                <div class="js-word-difference">{{ $difference === null ? '—' : ($difference > 0 ? '+' : '') . number_format($difference, 1) . '%' }}</div>
+                            </div>
 							<div>
 								<div class="font-semibold">{{ $tr('dashboard.card.chapters', 'Chapters') }}</div>
 								<div class="js-chapter-count">{{ $book['chapter_count'] ?? 0 }}</div>
@@ -185,7 +191,7 @@
 		<!-- MODIFIED: Fixed Top Header container featuring bottom border division -->
 		<div class="flex-shrink-0 p-6 pb-4 border-b border-base-300 relative">
 			<form method="dialog">
-				<button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+				<button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">âœ•</button>
 			</form>
 			<h3 class="font-bold text-lg">{{ $tr('dashboard.metaSettings.title', 'Edit Project Details') }}</h3>
 		</div>
